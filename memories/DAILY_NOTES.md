@@ -391,3 +391,13 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPDN5dCmxiXigHxtQVAZNpRzB+RyUApo0QUFG67RyWiK
 - Status disk: total 79 GB, terpakai 13 GB (17%), sisa lega 62 GB. Inode: 9% (440K / 5.0M).
 - Pemakaian terbesar: `/root` 6.0 GB (runtime Hermes 3.9 GB, project-dishub-baru 842 MB, project-seulamat-bush 540 MB, npm cache 436 MB), `/usr` 4.8 GB, `/var` 1.4 GB (MongoDB 334 MB, apt cache 525 MB).
 - Kondisi storage sangat sehat dan aman.
+
+
+---
+
+## [2026-11-29] Backup Total ke GitHub
+
+- Yang Mulia meminta seluruh data (Trans Koetaradja, Seulamat, skill, dan memori/otak) dipastikan aman tersimpan di repo GitHub.
+- Seluruh perubahan Trans Koetaradja (`gallery_routes.py`, `news_routes.py`, `storage_utils.py`, `fix_image_urls.py`), `output/`, `scripts/`, `tools/webcheck/`, `DAILY_NOTES.md`, serta snapshot skill & memori Hermes (`hermes-backup/skills/` dan `hermes-backup/memories/`) telah di-commit dan di-push ke `github.com:nahlul/chipai-brain.git` (commit `5ac1735`).
+- Dibuat skrip sinkronisasi `scripts/backup_hermes_to_brain.sh` untuk mempermudah backup ulang skills & memories ke repo.
+- File `.env` backend tidak di-commit sesuai `.gitignore` agar kredensial produksi (`JWT_SECRET`, `ADMIN_PASSWORD`) tidak bocor ke GitHub; `.env.example` sudah memiliki template `BACKEND_URL`.
