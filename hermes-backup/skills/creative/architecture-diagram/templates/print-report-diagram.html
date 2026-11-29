@@ -1,0 +1,126 @@
+<!doctype html>
+<!--
+  Print-report architecture diagram skeleton (light theme, portrait slot).
+  Copy, then replace the box contents and coordinates.
+  Canvas 1100x900 -> safe for a ~155 mm figure slot in an A4 portrait page.
+  Render: chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars
+                --force-device-scale-factor=2 --window-size=1100,900
+                --screenshot=out.png file:///absolute/path.html
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Architecture Diagram</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#fff;font-family:"Times New Roman",Times,serif}
+  .canvas{width:1100px;height:900px;background:#fff}
+  svg{display:block;width:1100px;height:900px}
+  .box{fill:#fff;stroke:#19365c;stroke-width:2.6}
+  .box-soft{fill:#f5f8fc;stroke:#19365c;stroke-width:2.6}
+  .ext{fill:#fafbfd;stroke:#5a6b80;stroke-width:2.2;stroke-dasharray:7 5}
+  .bound{fill:none;stroke:#93a6bd;stroke-width:2.4;stroke-dasharray:9 7}
+  .hd{font-size:26px;font-weight:700;fill:#102a4e}
+  .sub{font-size:22px;font-weight:700;fill:#102a4e}
+  .body{font-size:19px;fill:#22364e}
+  .small{font-size:17px;fill:#4e6076}
+  .tag{font-size:17px;font-weight:700;fill:#102a4e}
+  .cap{font-size:17px;font-style:italic;fill:#4e6076}
+  .arrow{fill:none;stroke:#19365c;stroke-width:3;marker-end:url(#a)}
+  .arrow-bi{fill:none;stroke:#19365c;stroke-width:3;marker-start:url(#as);marker-end:url(#a)}
+  .dash{fill:none;stroke:#5a6b80;stroke-width:2.4;stroke-dasharray:7 5;marker-end:url(#ag)}
+  .pill{fill:#fff;stroke:#c3d0de;stroke-width:1.6}
+</style>
+</head>
+<body>
+<div class="canvas">
+<svg viewBox="0 0 1100 900" role="img" aria-label="System architecture">
+  <defs>
+    <!-- end marker -->
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8.5" refY="5" orient="auto"><path d="M0,0 L9,5 L0,10 z" fill="#19365c"/></marker>
+    <!-- start marker MUST use auto-start-reverse, else both heads point forward -->
+    <marker id="as" markerWidth="10" markerHeight="10" refX="8.5" refY="5" orient="auto-start-reverse"><path d="M0,0 L9,5 L0,10 z" fill="#19365c"/></marker>
+    <marker id="ag" markerWidth="10" markerHeight="10" refX="8.5" refY="5" orient="auto"><path d="M0,0 L9,5 L0,10 z" fill="#5a6b80"/></marker>
+    <filter id="sh" x="-12%" y="-12%" width="124%" height="132%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="#102a4e" flood-opacity=".14"/>
+    </filter>
+  </defs>
+
+  <!-- deployment boundary + its label; keep the label pill in empty space -->
+  <rect x="255" y="168" width="820" height="600" rx="18" class="bound"/>
+  <rect x="730" y="146" width="315" height="44" rx="22" fill="#fff" stroke="#93a6bd" stroke-width="2"/>
+  <text x="887" y="175" text-anchor="middle" class="sub">Ubuntu Server + systemd</text>
+
+  <!-- connectors first, so arrowheads render behind the cards -->
+  <path d="M550 148 V232" class="arrow-bi"/>
+  <path d="M790 300 H838" class="dash"/>
+  <path d="M550 378 V452" class="arrow-bi"/>
+  <path d="M790 505 H838" class="dash"/>
+  <path d="M550 598 V666" class="arrow-bi"/>
+
+  <!-- actor -->
+  <g filter="url(#sh)"><rect x="390" y="38" width="320" height="110" rx="14" class="box-soft"/></g>
+  <circle cx="452" cy="78" r="19" fill="#dbe7f5" stroke="#19365c" stroke-width="2.4"/>
+  <path d="M416 128 C422 96,482 96,488 128" fill="#dbe7f5" stroke="#19365c" stroke-width="2.4"/>
+  <text x="580" y="86" text-anchor="middle" class="hd">Pengguna</text>
+  <text x="580" y="118" text-anchor="middle" class="body">Masyarakat dan Admin</text>
+
+  <!-- protocol pill between actor and client -->
+  <rect x="424" y="163" width="252" height="58" rx="10" class="pill"/>
+  <text x="550" y="186" text-anchor="middle" class="tag">HTTP / HTTPS</text>
+  <text x="550" y="209" text-anchor="middle" class="small">melalui browser</text>
+
+  <!-- client tier: opaque body, pale header band, never translucent -->
+  <g filter="url(#sh)"><rect x="310" y="232" width="480" height="146" rx="14" class="box"/></g>
+  <path d="M310 246 a14 14 0 0 1 14 -14 h452 a14 14 0 0 1 14 14 v30 H310 z" fill="#dbe7f5"/>
+  <text x="550" y="272" text-anchor="middle" class="sub">Frontend Web</text>
+  <text x="550" y="310" text-anchor="middle" class="hd">React.js</text>
+  <text x="550" y="338" text-anchor="middle" class="body">Tailwind CSS dan Leaflet</text>
+  <text x="550" y="362" text-anchor="middle" class="small">Halaman publik dan panel admin · Port 3000</text>
+
+  <!-- external dependency hung off the right edge -->
+  <g filter="url(#sh)"><rect x="838" y="240" width="222" height="120" rx="12" class="ext"/></g>
+  <text x="949" y="272" text-anchor="middle" class="sub">OpenStreetMap</text>
+  <text x="949" y="300" text-anchor="middle" class="body">Tile peta dan</text>
+  <text x="949" y="322" text-anchor="middle" class="body">data geografis</text>
+  <text x="949" y="344" text-anchor="middle" class="small">layanan eksternal</text>
+
+  <!-- protocol pill between client and service -->
+  <rect x="424" y="392" width="252" height="58" rx="10" class="pill"/>
+  <text x="550" y="415" text-anchor="middle" class="tag">REST API</text>
+  <text x="550" y="438" text-anchor="middle" class="small">pertukaran data JSON</text>
+
+  <!-- service tier -->
+  <g filter="url(#sh)"><rect x="310" y="452" width="480" height="146" rx="14" class="box"/></g>
+  <path d="M310 466 a14 14 0 0 1 14 -14 h452 a14 14 0 0 1 14 14 v30 H310 z" fill="#e0f0e7"/>
+  <text x="550" y="492" text-anchor="middle" class="sub">Backend REST API</text>
+  <text x="550" y="530" text-anchor="middle" class="hd">FastAPI Python</text>
+  <text x="550" y="558" text-anchor="middle" class="body">Autentikasi, CRUD, dan routing</text>
+  <text x="550" y="582" text-anchor="middle" class="small">Validasi dan pengolahan data · Port 8001</text>
+
+  <g filter="url(#sh)"><rect x="838" y="445" width="222" height="120" rx="12" class="ext"/></g>
+  <text x="949" y="477" text-anchor="middle" class="sub">OSRM Routing</text>
+  <text x="949" y="505" text-anchor="middle" class="body">Perhitungan</text>
+  <text x="949" y="527" text-anchor="middle" class="body">jalur perjalanan</text>
+  <text x="949" y="549" text-anchor="middle" class="small">layanan eksternal</text>
+
+  <!-- data label pill -->
+  <rect x="424" y="612" width="252" height="54" rx="10" class="pill"/>
+  <text x="550" y="635" text-anchor="middle" class="tag">Akses Data</text>
+  <text x="550" y="656" text-anchor="middle" class="small">baca dan simpan</text>
+
+  <!-- datastore -->
+  <g filter="url(#sh)"><rect x="390" y="666" width="320" height="102" rx="14" class="box"/></g>
+  <ellipse cx="452" cy="696" rx="32" ry="12" fill="#e8e1f6" stroke="#19365c" stroke-width="2.4"/>
+  <path d="M420 696 V726 C420 733 434 738 452 738 C470 738 484 733 484 726 V696" fill="#e8e1f6" stroke="#19365c" stroke-width="2.4"/>
+  <text x="582" y="706" text-anchor="middle" class="hd">MongoDB</text>
+  <text x="582" y="736" text-anchor="middle" class="body">trans_koetaradja</text>
+
+  <!-- self-describing caption baked into the exported PNG -->
+  <text x="550" y="818" text-anchor="middle" class="cap">Gambar: Arsitektur client-server Website Trans Koetaradja</text>
+  <text x="550" y="848" text-anchor="middle" class="small">Frontend berkomunikasi ke backend melalui REST API, backend mengakses basis data MongoDB</text>
+  <text x="550" y="874" text-anchor="middle" class="small">Layanan peta OpenStreetMap dan OSRM mendukung fitur peta dan perencanaan perjalanan</text>
+</svg>
+</div>
+</body>
+</html>

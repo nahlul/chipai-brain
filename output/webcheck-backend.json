@@ -1,0 +1,106 @@
+{
+  "url": "http://104.64.215.247:8001",
+  "checked_at": "2026-11-29T14:54:59.158192+00:00",
+  "meta": {
+    "base": {
+      "status": 404,
+      "elapsed_ms": 11.9,
+      "bytes": 22,
+      "server": null
+    },
+    "redirect_chain": [
+      "http://104.64.215.247:8001"
+    ],
+    "pages": {
+      "http://104.64.215.247:8001": {
+        "title": "",
+        "images": 0,
+        "links": 0,
+        "scripts": 0,
+        "forms": 0
+      }
+    }
+  },
+  "score": {
+    "critical": 0,
+    "high": 1,
+    "medium": 6,
+    "low": 4,
+    "info": 0,
+    "pass": 1
+  },
+  "findings": [
+    {
+      "severity": "HIGH",
+      "title": "Klien error 404",
+      "detail": "Halaman tidak tersedia",
+      "evidence": "http://104.64.215.247:8001"
+    },
+    {
+      "severity": "MEDIUM",
+      "title": "Header hilang: content-security-policy",
+      "detail": "Tidak ada CSP: XSS tidak dibatasi di browser",
+      "evidence": "content-security-policy: (tidak ada)"
+    },
+    {
+      "severity": "MEDIUM",
+      "title": "Header hilang: x-frame-options",
+      "detail": "Tidak ada X-Frame-Options: rawan clickjacking",
+      "evidence": "x-frame-options: (tidak ada)"
+    },
+    {
+      "severity": "MEDIUM",
+      "title": "Tidak ada HTTPS",
+      "detail": "Traffic berjalan tanpa enkripsi; cookie dan password bisa disadap",
+      "evidence": "http://104.64.215.247:8001"
+    },
+    {
+      "severity": "MEDIUM",
+      "title": "Eksposur: /docs",
+      "detail": "Dokumentasi API interaktif terbuka",
+      "evidence": "200 952B"
+    },
+    {
+      "severity": "MEDIUM",
+      "title": "Eksposur: /openapi.json",
+      "detail": "Skema API terbuka publik",
+      "evidence": "200 20000B"
+    },
+    {
+      "severity": "MEDIUM",
+      "title": "Eksposur: /redoc",
+      "detail": "Dokumentasi API interaktif terbuka",
+      "evidence": "200 904B"
+    },
+    {
+      "severity": "LOW",
+      "title": "Header membocorkan teknologi",
+      "detail": "Membantu penyerang memilih exploit yang tepat",
+      "evidence": "server: uvicorn"
+    },
+    {
+      "severity": "LOW",
+      "title": "Header hilang: x-content-type-options",
+      "detail": "Tidak ada X-Content-Type-Options: nosniff",
+      "evidence": "x-content-type-options: (tidak ada)"
+    },
+    {
+      "severity": "LOW",
+      "title": "Header hilang: referrer-policy",
+      "detail": "Tidak ada Referrer-Policy",
+      "evidence": "referrer-policy: (tidak ada)"
+    },
+    {
+      "severity": "LOW",
+      "title": "Header hilang: permissions-policy",
+      "detail": "Tidak ada Permissions-Policy",
+      "evidence": "permissions-policy: (tidak ada)"
+    },
+    {
+      "severity": "PASS",
+      "title": "Aset lengkap di http://104.64.215.247:8001",
+      "detail": "0 aset gambar/script/CSS termuat semua",
+      "evidence": ""
+    }
+  ]
+}

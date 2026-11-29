@@ -120,8 +120,9 @@ async def upload_news_image(
 
         upload_result = upload_image(image_data, file.filename, folder="news", content_type=file.content_type)
 
-        # Generate public URL pointing to the BACKEND server
-        backend_url = os.environ.get('BACKEND_URL', 'http://localhost:8001')
+        # Use explicit public backend URL when configured; otherwise derive it
+        # from the request so browsers never receive a localhost image URL.
+        backend_url = (os.environ.get("BACKEND_URL") or str(request.base_url)).rstrip("/")
         image_url = f"{backend_url}/api/files/{upload_result['storage_path']}"
 
         # Update news with image info

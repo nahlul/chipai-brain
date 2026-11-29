@@ -1,0 +1,19 @@
+[Unit]
+Description=<Project> Frontend (CRA dev server)
+After=network.target <project>-backend.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/abs/path/to/frontend
+Environment=PORT=3000
+Environment=HOST=0.0.0.0
+Environment=BROWSER=none
+Environment=DANGEROUSLY_DISABLE_HOST_CHECK=true
+Environment=WDS_SOCKET_PORT=0
+ExecStart=/usr/bin/npm start
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

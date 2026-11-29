@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Website profil resmi Gampong Blower (Sukaramai), Kecamatan Baiturrahman, Kota Banda Aceh. Sejarah, pemerintahan, potensi wilayah, dan layanan administrasi gampong." />
+  <meta name="theme-color" content="#143D30" />
+  <title>Gampong Blower (Sukaramai) — Baiturrahman, Banda Aceh</title>
+
+  <!-- ============ FONTS: Playfair Display (judul historis) + Plus Jakarta Sans (antarmuka) ============ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <a class="skip-link" href="#beranda">Lompat ke konten utama</a>
+
+  <!-- ==================================================================
+       NAVBAR — sticky dengan efek kaca tipis, indikator bagian aktif,
+       dan drawer khusus layar kecil.
+  =================================================================== -->
+  <header class="site-nav" id="siteNav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#beranda" aria-label="Beranda Gampong Blower Sukaramai">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28">
+            <path d="M16 2 L30 16 L16 30 L2 16 Z" fill="none" stroke="currentColor" stroke-width="1.6" />
+            <path d="M16 9 L23 16 L16 23 L9 16 Z" fill="currentColor" opacity=".85" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>Gampong Sukaramai</strong>
+          <small>Blower &middot; Baiturrahman</small>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a href="#beranda" class="nav-link">Beranda</a>
+        <a href="#sejarah" class="nav-link">Sejarah</a>
+        <a href="#pemerintahan" class="nav-link">Pemerintahan</a>
+        <a href="#potensi" class="nav-link">Potensi Wilayah</a>
+        <a href="#layanan" class="nav-link">Layanan</a>
+        <a href="#kegiatan" class="nav-link">Kegiatan</a>
+        <a href="#kontak" class="nav-link nav-link--cta">Kontak &amp; Alur</a>
+      </nav>
+
+      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="drawer" aria-label="Buka menu navigasi">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Drawer mobile: menutup otomatis saat tautan dipilih -->
+  <aside class="drawer" id="drawer" aria-hidden="true" aria-label="Menu navigasi seluler">
+    <nav class="drawer-links">
+      <a href="#beranda">Beranda</a>
+      <a href="#sejarah">Sejarah</a>
+      <a href="#pemerintahan">Pemerintahan</a>
+      <a href="#potensi">Potensi Wilayah</a>
+      <a href="#layanan">Layanan Administrasi</a>
+      <a href="#kegiatan">Kegiatan Gampong</a>
+      <a href="#kontak">Kontak &amp; Alur Layanan</a>
+    </nav>
+    <p class="drawer-foot">Kantor Keuchik Gampong Sukaramai<br />Jl. Teuku Umar, Banda Aceh</p>
+  </aside>
+  <div class="drawer-scrim" id="drawerScrim" hidden></div>
+
+  <main>
+
+    <!-- ==================================================================
+         HERO — komposisi asimetris: narasi di kiri, kartu identitas di kanan
+    =================================================================== -->
+    <section class="hero" id="beranda">
+      <div class="pattern-layer" aria-hidden="true"></div>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="kicker">Kecamatan Baiturrahman &middot; Kota Banda Aceh</p>
+          <h1>Gampong Blower <span>(Sukaramai)</span></h1>
+          <p class="hero-lead">
+            Salah satu gampong bersejarah dan strategis di jantung Kecamatan Baiturrahman,
+            Banda Aceh. Nama lamanya melekat dari masa kolonial, sementara denyut
+            kehidupan hari ini bergerak sebagai kawasan permukiman, pendidikan, dan
+            kuliner yang tumbuh di tengah kota.
+          </p>
+          <div class="hero-actions">
+            <a href="#sejarah" class="btn btn--primary">Telusuri Sejarah</a>
+            <a href="#layanan" class="btn btn--ghost">Layanan Warga</a>
+          </div>
+          <dl class="hero-meta">
+            <div>
+              <dt>Status</dt>
+              <dd>Gampong</dd>
+            </div>
+            <div>
+              <dt>Kemukiman</dt>
+              <dd>Putro Phang</dd>
+            </div>
+            <div>
+              <dt>Koordinat</dt>
+              <dd>5.5483&deg; N, 95.3175&deg; E</dd>
+            </div>
+          </dl>
+        </div>
+
+        <aside class="hero-panel" aria-label="Ringkasan data gampong">
+          <p class="panel-label">Ringkasan Gampong</p>
+          <ul class="panel-list">
+            <li>
+              <span class="panel-key">Luas wilayah</span>
+              <span class="panel-value">49,85 Ha</span>
+            </li>
+            <li>
+              <span class="panel-key">Jumlah penduduk</span>
+              <span class="panel-value">4.429 jiwa</span>
+            </li>
+            <li>
+              <span class="panel-key">Kepala keluarga</span>
+              <span class="panel-value">1.290 KK</span>
+            </li>
+            <li>
+              <span class="panel-key">Jumlah jurong</span>
+              <span class="panel-value">5 jurong</span>
+            </li>
+          </ul>
+          <p class="panel-note">
+            Berbatasan dengan Kampung Baru (utara), Punge Blang Cut (timur),
+            Seutui (selatan), dan Neusu Jaya (barat).
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         SEJARAH — tab era interaktif + lini masa
+    =================================================================== -->
+    <section class="section sejarah" id="sejarah">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">01 &mdash; Sejarah</p>
+          <h2>Jejak Nama yang Bertahan Lebih dari Satu Abad</h2>
+          <p class="section-desc">
+            Nama &ldquo;Blower&rdquo; bukan sekadar sebutan populer. Ia menyimpan lapisan
+            sejarah kolonial, perlawanan, hingga pemulihan kota setelah gempa dan
+            tsunami 2004. Pilih era di bawah untuk membaca perjalanannya.
+          </p>
+        </div>
+
+        <div class="sejarah-grid">
+          <!-- Kolom kiri: penanda era (sticky pada layar lebar) -->
+          <aside class="sejarah-rail">
+            <p class="rail-title">Lini Masa</p>
+            <ol class="rail-steps" id="railSteps">
+              <li data-era="kolonial" class="is-active">
+                <span class="rail-year">1873&ndash;1942</span>
+                <span class="rail-name">Era Kutaraja / Belanda</span>
+              </li>
+              <li data-era="kemerdekaan">
+                <span class="rail-year">1945&ndash;2004</span>
+                <span class="rail-name">Menjadi Sukaramai</span>
+              </li>
+              <li data-era="tsunami">
+                <span class="rail-year">2004&ndash;2010</span>
+                <span class="rail-name">Rehabilitasi &amp; Rekonstruksi</span>
+              </li>
+              <li data-era="kini">
+                <span class="rail-year">2010&ndash;kini</span>
+                <span class="rail-name">Gampong Kota Masa Kini</span>
+              </li>
+            </ol>
+          </aside>
+
+          <!-- Kolom kanan: panel isi era -->
+          <div class="sejarah-content">
+            <div class="era-tabs" role="tablist" aria-label="Pilih era sejarah">
+              <button class="era-tab is-active" role="tab" aria-selected="true" aria-controls="eraPanel" data-era="kolonial">Era Kutaraja</button>
+              <button class="era-tab" role="tab" aria-selected="false" aria-controls="eraPanel" data-era="kemerdekaan">Era Sukaramai</button>
+              <button class="era-tab" role="tab" aria-selected="false" aria-controls="eraPanel" data-era="tsunami">Pascatsunami</button>
+              <button class="era-tab" role="tab" aria-selected="false" aria-controls="eraPanel" data-era="kini">Era Kini</button>
+            </div>
+
+            <article class="era-panel" id="eraPanel" role="tabpanel" tabindex="0">
+              <!-- Diisi oleh JavaScript; ini versi cadangan bila JS nonaktif -->
+              <p class="era-range">1873&ndash;1942</p>
+              <h3>Tangsi Militer dan Nama yang Sulit Disebut</h3>
+              <p>
+                Kawasan ini tumbuh di tepi Kutaraja, pusat pemerintahan Hindia Belanda
+                di Aceh. Selain menjadi kawasan permukiman dan kebun, wilayah sekitar
+                dipakai untuk kepentingan militer kolonial, termasuk kompleks pemakaman
+                serdadu Belanda Kerkhof Peucut yang hingga kini berada di Gampong Sukaramai.
+              </p>
+              <p>
+                Nama &ldquo;Blower&rdquo; diyakini berasal dari penyebutan lidah Aceh atas
+                nama seorang tuan tanah Belanda, <em>Balchover</em> (kerap ditulis
+                Bolchover), yang membuka lahan perumahan dan perkebunan kelapa di
+                kawasan ini. Lidah lokal memendekkannya menjadi &ldquo;Blower&rdquo;
+                dan sebutan itu melekat jauh lebih lama daripada pemiliknya.
+              </p>
+              <ul class="fact-list">
+                <li><strong>Kutaraja</strong> menjadi pusat kekuasaan kolonial di Aceh.</li>
+                <li><strong>Kerkhof Peucut</strong> menyimpan sekitar 2.200 makam serdadu Belanda.</li>
+                <li><strong>Blower</strong> lahir dari pelafalan lokal atas nama <em>Balchover</em>.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         PEMERINTAHAN & DEMOGRAFI
+    =================================================================== -->
+    <section class="section pemerintahan" id="pemerintahan">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">02 &mdash; Pemerintahan &amp; Demografi</p>
+          <h2>Struktur Pemerintahan Gampong</h2>
+          <p class="section-desc">
+            Tata kelola gampong di Aceh berjalan dalam satu rangkaian: Keuchik sebagai
+            kepala pemerintahan gampong, Tuha Peut sebagai badan permusyawaratan,
+            perangkat gampong yang menjalankan administrasi, serta ulee jurong yang
+            menjadi ujung depan pelayanan di tingkat dusun.
+          </p>
+        </div>
+
+        <div class="gov-grid">
+          <!-- Bagan struktur: daftar bergaris tipis, bukan kartu bertumpuk -->
+          <div class="gov-structure">
+            <ol class="gov-list">
+              <li>
+                <span class="gov-role">Keuchik</span>
+                <span class="gov-name">H. Dharma Sentosa</span>
+                <span class="gov-note">Kepala pemerintahan gampong</span>
+              </li>
+              <li>
+                <span class="gov-role">Tuha Peut Gampong</span>
+                <span class="gov-name">Tgk. M. Yusuf A. Wahab</span>
+                <span class="gov-note">Badan permusyawaratan gampong</span>
+              </li>
+              <li>
+                <span class="gov-role">Imum Meunasah</span>
+                <span class="gov-name">Tgk. Bukhari Ahmad</span>
+                <span class="gov-note">Pembinaan keagamaan &amp; kemasyarakatan</span>
+              </li>
+              <li>
+                <span class="gov-role">Sekretaris Gampong</span>
+                <span class="gov-name">M. Nasir, S.E.</span>
+                <span class="gov-note">Administrasi &amp; pelayanan surat</span>
+              </li>
+              <li>
+                <span class="gov-role">Kaur Keuangan</span>
+                <span class="gov-name">Nurul Huda</span>
+                <span class="gov-note">Pengelolaan keuangan gampong</span>
+              </li>
+              <li>
+                <span class="gov-role">Kaur Umum &amp; Perencanaan</span>
+                <span class="gov-name">Syarifah Munira</span>
+                <span class="gov-note">Program kerja &amp; pembangunan</span>
+              </li>
+            </ol>
+            <p class="gov-footnote">
+              Nama pada bagan ini disusun sebagai contoh struktur pemerintahan gampong
+              untuk keperluan pembelajaran.
+            </p>
+          </div>
+
+          <!-- Statistik dengan animasi hitung naik -->
+          <div class="gov-stats">
+            <div class="stat">
+              <span class="stat-number" data-count="4429" data-decimals="0">0</span>
+              <span class="stat-unit">jiwa</span>
+              <span class="stat-label">Jumlah penduduk</span>
+            </div>
+            <div class="stat">
+              <span class="stat-number" data-count="1290" data-decimals="0">0</span>
+              <span class="stat-unit">KK</span>
+              <span class="stat-label">Kepala keluarga</span>
+            </div>
+            <div class="stat">
+              <span class="stat-number" data-count="49.85" data-decimals="2">0</span>
+              <span class="stat-unit">Ha</span>
+              <span class="stat-label">Luas wilayah</span>
+            </div>
+            <div class="stat">
+              <span class="stat-number" data-count="5" data-decimals="0">0</span>
+              <span class="stat-unit">jurong</span>
+              <span class="stat-label">Pembagian dusun</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daftar jurong -->
+        <div class="jurong-band">
+          <p class="jurong-title">Pembagian Wilayah Jurong</p>
+          <ul class="jurong-list">
+            <li>Jurong Geurute</li>
+            <li>Jurong Paroi</li>
+            <li>Jurong Keumala</li>
+            <li>Jurong Singgalang</li>
+            <li>Jurong Merapi</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         POTENSI & PETA
+    =================================================================== -->
+    <section class="section potensi" id="potensi">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">03 &mdash; Potensi Wilayah</p>
+          <h2>Posisi Strategis di Tengah Kota</h2>
+          <p class="section-desc">
+            Berada di Kecamatan Baiturrahman membuat Gampong Sukaramai berdekatan
+            dengan pusat pemerintahan kota, fasilitas pendidikan, rumah ibadah, serta
+            kawasan kuliner yang menjadi penanda kota Banda Aceh.
+          </p>
+        </div>
+
+        <div class="potensi-grid">
+          <!-- Kolom kiri: tiga potensi utama -->
+          <div class="potensi-items">
+            <article class="potensi-item">
+              <span class="potensi-no">01</span>
+              <h3>Kedekatan dengan Pusat Kota</h3>
+              <p>
+                Akses singkat menuju kawasan pusat pemerintahan dan perdagangan Banda
+                Aceh, didukung jaringan jalan lingkungan yang menghubungkan gampong
+                dengan koridor utama kota.
+              </p>
+            </article>
+            <article class="potensi-item">
+              <span class="potensi-no">02</span>
+              <h3>Lingkungan Pendidikan &amp; Ibadah</h3>
+              <p>
+                Beberapa sekolah dan lembaga pendidikan berada di sekitar gampong,
+                berdampingan dengan Meunasah sebagai pusat kegiatan keagamaan dan
+                kemasyarakatan warga.
+              </p>
+            </article>
+            <article class="potensi-item">
+              <span class="potensi-no">03</span>
+              <h3>UMKM Kuliner Khas Aceh</h3>
+              <p>
+                Warung mi Aceh, kopi, dan makanan tradisional tumbuh di sepanjang jalan
+                lingkungan, menjadi penggerak ekonomi kecil sekaligus daya tarik
+                tersendiri bagi warga kota.
+              </p>
+            </article>
+          </div>
+
+          <!-- Kolom kanan: direktori titik penting (tanpa ketergantungan layanan peta eksternal) -->
+          <div class="direktori">
+            <p class="direktori-title">Direktori Titik Penting</p>
+            <ul class="direktori-list">
+              <li>
+                <span class="direktori-badge direktori-badge--gold">K</span>
+                <div>
+                  <p class="direktori-name">Kantor Keuchik Gampong Sukaramai</p>
+                  <p class="direktori-desc">Pusat pelayanan administrasi dan pemerintahan gampong.</p>
+                </div>
+              </li>
+              <li>
+                <span class="direktori-badge">M</span>
+                <div>
+                  <p class="direktori-name">Meunasah Gampong Sukaramai</p>
+                  <p class="direktori-desc">Pusat ibadah, khanduri, dan musyawarah warga.</p>
+                </div>
+              </li>
+              <li>
+                <span class="direktori-badge">H</span>
+                <div>
+                  <p class="direktori-name">Kerkhof Peucut</p>
+                  <p class="direktori-desc">Situs pemakaman militer Belanda di Jalan Teuku Umar.</p>
+                </div>
+              </li>
+              <li>
+                <span class="direktori-badge">U</span>
+                <div>
+                  <p class="direktori-name">Sentra Kuliner Gampong Blower</p>
+                  <p class="direktori-desc">Warung kopi, mi Aceh, dan UMKM makanan warga.</p>
+                </div>
+              </li>
+              <li>
+                <span class="direktori-badge">S</span>
+                <div>
+                  <p class="direktori-name">Lingkungan Pendidikan</p>
+                  <p class="direktori-desc">Sekolah dasar dan menengah di sekitar gampong.</p>
+                </div>
+              </li>
+            </ul>
+            <p class="direktori-note">
+              Titik koordinat gampong: <strong>5.5483&deg; N, 95.3175&deg; E</strong> &middot;
+              Kecamatan Baiturrahman, Kota Banda Aceh.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         LAYANAN ADMINISTRASI — pencarian & filter persyaratan surat
+    =================================================================== -->
+    <section class="section layanan" id="layanan">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">04 &mdash; Layanan Administrasi</p>
+          <h2>Persyaratan Pengurusan Surat</h2>
+          <p class="section-desc">
+            Ketik nama surat atau kata kunci kebutuhan Anda, atau pilih kategori di
+            bawah. Semua pengurusan dilakukan pada jam kerja di Kantor Keuchik Gampong
+            Sukaramai.
+          </p>
+        </div>
+
+        <div class="layanan-tools">
+          <div class="search-box">
+            <label class="sr-only" for="layananSearch">Cari persyaratan surat</label>
+            <input type="search" id="layananSearch" placeholder="Cari: domisili, usaha, KTP, KK&hellip;" autocomplete="off" />
+          </div>
+          <div class="filter-chips" id="filterChips" role="group" aria-label="Filter kategori surat">
+            <button class="chip is-active" data-filter="semua">Semua</button>
+            <button class="chip" data-filter="kependudukan">Kependudukan</button>
+            <button class="chip" data-filter="usaha">Usaha</button>
+            <button class="chip" data-filter="umum">Umum</button>
+          </div>
+        </div>
+
+        <p class="result-count" id="resultCount" aria-live="polite"></p>
+
+        <!-- Daftar layanan; isi digenerate oleh JavaScript -->
+        <div class="layanan-list" id="layananList"></div>
+
+        <p class="empty-state" id="emptyState" hidden>
+          Tidak ada layanan yang cocok. Coba kata kunci lain atau pilih kategori
+          &ldquo;Semua&rdquo;.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         KEGIATAN GAMPONG — kartu dengan modal detail
+    =================================================================== -->
+    <section class="section kegiatan" id="kegiatan">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">05 &mdash; Kegiatan</p>
+          <h2>Denyut Kehidupan Gampong</h2>
+          <p class="section-desc">
+            Tradisi pertanian, kerja bakti, dan pelayanan kesehatan menjadi tiga
+            kegiatan yang paling rutin menghidupkan kebersamaan warga.
+          </p>
+        </div>
+
+        <div class="kegiatan-grid" id="kegiatanGrid">
+          <!-- Kartu diisi JavaScript agar data dan modal memakai sumber yang sama -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         KONTAK & ALUR LAYANAN — pengganti formulir aspirasi tanpa backend
+    =================================================================== -->
+    <section class="section kontak" id="kontak">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">06 &mdash; Kontak &amp; Alur Layanan</p>
+          <h2>Bagaimana Warga Mengurus Layanan</h2>
+          <p class="section-desc">
+            Situs ini merupakan media informasi statis dan belum terhubung ke sistem
+            pengaduan daring. Untuk mengurus surat atau menyampaikan aspirasi, warga
+            perlu datang langsung ke Kantor Keuchik atau menghubungi perangkat gampong.
+          </p>
+        </div>
+
+        <div class="kontak-grid">
+          <div class="kontak-flow">
+            <p class="kontak-subtitle">Alur pengurusan surat</p>
+            <ol class="alur-list">
+              <li>
+                <span class="alur-number">01</span>
+                <div>
+                  <h3>Hubungi Ulee Jurong</h3>
+                  <p>Mulai dari Ulee Jurong (kepala dusun) sesuai domisili untuk meminta pengantar dan memastikan berkas yang diperlukan.</p>
+                </div>
+              </li>
+              <li>
+                <span class="alur-number">02</span>
+                <div>
+                  <h3>Siapkan dokumen</h3>
+                  <p>Bawa KTP dan Kartu Keluarga beserta dokumen pendukung sesuai jenis surat yang akan diurus.</p>
+                </div>
+              </li>
+              <li>
+                <span class="alur-number">03</span>
+                <div>
+                  <h3>Serahkan ke kantor gampong</h3>
+                  <p>Perangkat gampong memeriksa kelengkapan berkas dan mencatat permohonan administrasi.</p>
+                </div>
+              </li>
+              <li>
+                <span class="alur-number">04</span>
+                <div>
+                  <h3>Verifikasi &amp; pengesahan</h3>
+                  <p>Setelah data diverifikasi, surat diproses dan ditandatangani pejabat gampong yang berwenang.</p>
+                </div>
+              </li>
+              <li>
+                <span class="alur-number">05</span>
+                <div>
+                  <h3>Ambil surat atau tindak lanjut</h3>
+                  <p>Warga menerima surat yang selesai atau arahan lanjutan jika berkas masih perlu dilengkapi.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <aside class="kontak-card">
+            <p class="kontak-card-kicker">Kantor Pemerintahan Gampong</p>
+            <h3>Kantor Keuchik Sukaramai</h3>
+            <dl class="kontak-details">
+              <div>
+                <dt>Wilayah</dt>
+                <dd>Gampong Sukaramai (Blower), Kecamatan Baiturrahman, Banda Aceh</dd>
+              </div>
+              <div>
+                <dt>Alamat</dt>
+                <dd>Pastikan alamat kantor dan titik lokasinya kepada Ulee Jurong setempat.</dd>
+              </div>
+              <div>
+                <dt>Jam layanan</dt>
+                <dd>Periksa jadwal pelayanan terbaru sebelum berkunjung.</dd>
+              </div>
+              <div>
+                <dt>Pengaduan daring</dt>
+                <dd>Belum tersedia pada situs profil ini.</dd>
+              </div>
+            </dl>
+            <p class="kontak-notice">
+              <strong>Catatan:</strong> Situs ini tidak mengirim atau menyimpan aspirasi
+              warga. Informasi alamat dan jadwal belum diverifikasi sebagai data kontak
+              resmi; mohon konfirmasi ke Pemerintah Gampong sebelum berkunjung.
+            </p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================================================================
+       FOOTER
+  =================================================================== -->
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="26" height="26">
+            <path d="M16 2 L30 16 L16 30 L2 16 Z" fill="none" stroke="currentColor" stroke-width="1.6" />
+            <path d="M16 9 L23 16 L16 23 L9 16 Z" fill="currentColor" opacity=".85" />
+          </svg>
+        </span>
+        <p>
+          Gampong Sukaramai (Blower)<br />
+          Kecamatan Baiturrahman, Kota Banda Aceh
+        </p>
+      </div>
+      <nav class="footer-links" aria-label="Tautan footer">
+        <a href="#sejarah">Sejarah</a>
+        <a href="#pemerintahan">Pemerintahan</a>
+        <a href="#layanan">Layanan</a>
+        <a href="#kontak">Kontak &amp; Alur Layanan</a>
+      </nav>
+      <p class="footer-note">
+        Situs profil gampong ini disusun sebagai media informasi warga.
+        Data demografi bersumber dari publikasi pemerintah kota dan dapat
+        diperbarui sewaktu-waktu.
+      </p>
+    </div>
+    <div class="wrap footer-bottom">
+      <p>&copy; <span id="year">2026</span> Gampong Sukaramai &mdash; Banda Aceh</p>
+      <p>Dibangun dengan HTML5, CSS3, dan JavaScript</p>
+    </div>
+  </footer>
+
+  <!-- ==================================================================
+       MODAL DETAIL KEGIATAN
+  =================================================================== -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-backdrop" data-close="true"></div>
+    <div class="modal-card" role="document">
+      <button class="modal-close" id="modalClose" aria-label="Tutup detail kegiatan">&times;</button>
+      <p class="modal-meta" id="modalMeta"></p>
+      <h3 id="modalTitle"></h3>
+      <div class="modal-body" id="modalBody"></div>
+      <dl class="modal-facts" id="modalFacts"></dl>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

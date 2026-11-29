@@ -1,0 +1,191 @@
+{
+  "ok": true,
+  "slide_size_inches": [
+    13.333,
+    7.5
+  ],
+  "slide_count": 7,
+  "layouts_available": [
+    "Title Slide",
+    "Title and Content",
+    "Section Header",
+    "Two Content",
+    "Comparison",
+    "Title Only",
+    "Blank",
+    "Content with Caption",
+    "Picture with Caption",
+    "Title and Vertical Text",
+    "Vertical Title and Text"
+  ],
+  "slides": [
+    {
+      "index": 0,
+      "layout": "Blank",
+      "texts": [
+        "SMK NEGERI 5 TELKOM BANDA ACEH",
+        "LAPORAN PKL\n& PROJECT AKHIR",
+        "PEMBUATAN APLIKASI KASIR",
+        "SYAKILA DELINA HADISTY",
+        "NISN 0069348530  \u2022  REKAYASA PERANGKAT LUNAK",
+        "PT. PERTAMINA \u2013 KANTOR CABANG BANDA ACEH\n8 JUNI \u2013 31 OKTOBER 2026",
+        "SEMINAR LAPORAN PKL 2026"
+      ],
+      "tables": [],
+      "images": [],
+      "charts": [],
+      "notes": null
+    },
+    {
+      "index": 1,
+      "layout": "Blank",
+      "texts": [
+        "SMK NEGERI 5 TELKOM BANDA ACEH  /  SEMINAR PKL 2026",
+        "Profil Singkat Tempat PKL",
+        "01 \u2022 DUDI",
+        "PT. PERTAMINA",
+        "Kantor Cabang Banda Aceh",
+        "Bidang kegiatan",
+        "Distribusi dan pemasaran energi",
+        "Lokasi",
+        "Jl. Teuku Moh. Daud Beureueh No. 29, Banda Aceh",
+        "Periode PKL",
+        "8 Juni \u2013 31 Oktober 2026 (5 bulan)",
+        "PENGALAMAN INDUSTRI",
+        "Peran Siswa",
+        "Ditempatkan di Bidang Pemasaran sebagai Operator.",
+        "02 / 07"
+      ],
+      "tables": [],
+      "images": [],
+      "charts": [],
+      "notes": null
+    },
+    {
+      "index": 2,
+      "layout": "Blank",
+      "texts": [
+        "Ringkasan Kegiatan Selama PKL",
+        "02 \u2022 KEGIATAN",
+        "01",
+        "Pengembangan Front-end",
+        "Desain ulang website menggunakan HTML, CSS, dan JavaScript.",
+        "02",
+        "Implementasi Responsif",
+        "Optimasi tampilan untuk desktop, tablet, dan smartphone.",
+        "03",
+        "Pengujian & Debugging",
+        "Cross-browser testing pada Chrome, Firefox, dan Safari.",
+        "Fokus pembelajaran: keterampilan teknis, ketelitian, dan pemecahan masalah.",
+        "03 / 07",
+        "SMK NEGERI 5 TELKOM BANDA ACEH  /  SEMINAR PKL 2026"
+      ],
+      "tables": [],
+      "images": [],
+      "charts": [],
+      "notes": null
+    },
+    {
+      "index": 3,
+      "layout": "Blank",
+      "texts": [
+        "Project di tempat PKL \u2014 Aplikasi Kasir Berbasis Web",
+        "03 \u2022 PROJECT PKL",
+        "TUJUAN & SOLUSI",
+        "Mendukung pencatatan pesanan, pembayaran, dan rekap transaksi rumah makan.",
+        "Sistem berbasis web",
+        "Aplikasi web dapat dijalankan online maupun offline.",
+        "Hak akses pengguna",
+        "Login dengan hak akses sesuai peran pengguna.",
+        "Alur penggunaan",
+        "Waiter input pesanan \u2192 dapur menyiapkan \u2192 kasir menerima pembayaran \u2192 manager memantau laporan.",
+        "DOKUMENTASI PROJECT",
+        "SMK NEGERI 5 TELKOM BANDA ACEH  /  SEMINAR PKL 2026"
+      ],
+      "tables": [],
+      "images": [
+        {
+          "filename": "image.png",
+          "ext": "png",
+          "size_bytes": 61702
+        },
+        {
+          "filename": "image.png",
+          "ext": "png",
+          "size_bytes": 51186
+        }
+      ],
+      "charts": [],
+      "notes": null
+    },
+    {
+      "index": 4,
+      "layout": "Blank",
+      "texts": [
+        "Project Akhir \u2014 Pembuatan WEBSITE Gampong Sentosa",
+        "04 \u2022 PROJECT TAMBAHAN",
+        "Website informasi Gampong Sentosa",
+        "Project mandiri di luar kegiatan PKL.",
+        "Tujuan",
+        "Menyediakan media informasi Gampong Sentosa secara digital.",
+        "Konten website",
+        "Mockup menampilkan profil, pemerintahan, potensi, berita, dan kontak.",
+        "Teknologi yang digunnakan",
+        "Laravel 12, MariaDb, PHP 8.3",
+        "05 / 07",
+        "SMK NEGERI 5 TELKOM BANDA ACEH  /  SEMINAR PKL 2026",
+        "DOKUMENTASI PROJECT",
+        "Beranda",
+        "Profil Gampong"
+      ],
+      "tables": [],
+      "images": [
+        {
+          "filename": "image.png",
+          "ext": "png",
+          "size_bytes": 1012611
+        },
+        {
+          "filename": "image.png",
+          "ext": "png",
+          "size_bytes": 887519
+        }
+      ],
+      "charts": [],
+      "notes": null
+    },
+    {
+      "index": 5,
+      "layout": "Blank",
+      "texts": [
+        "Kendala, Solusi & Simpulan",
+        "05 \u2022 REFLEKSI",
+        "KENDALA & SOLUSI",
+        "Kendala utama",
+        "Kompatibilitas halaman website di setiap browser",
+        "Solusi yang dilakukan",
+        "Pengujian lintas browser dan debugging dilakukan untuk memastikan website berjalan baik pada berbagai perangkat dan browser.",
+        "SIMPULAN",
+        "PKL memberi pengalaman menerapkan keterampilan RPL pada pekerjaan nyata.",
+        "Pengalaman mencakup front-end, desain responsif, pengujian, serta pemahaman alur aplikasi berbasis web.",
+        "06 / 07",
+        "SMK NEGERI 5 TELKOM BANDA ACEH  /  SEMINAR PKL 2026"
+      ],
+      "tables": [],
+      "images": [],
+      "charts": [],
+      "notes": null
+    },
+    {
+      "index": 6,
+      "layout": "Blank",
+      "texts": [
+        "TERIMA KASIH"
+      ],
+      "tables": [],
+      "images": [],
+      "charts": [],
+      "notes": null
+    }
+  ]
+}

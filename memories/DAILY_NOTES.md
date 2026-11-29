@@ -216,4 +216,178 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPDN5dCmxiXigHxtQVAZNpRzB+RyUApo0QUFG67RyWiK
 - **Perbaikan Frontend:** Memperbarui `NearestHalte.jsx` dan `TripPlanner.jsx` agar mendeteksi `!window.isSecureContext` dan menampilkan pesan error yang akurat (menjelaskan kewajiban HTTPS), bukan menyalahkan pengaturan izin browser pengguna.
 - **Verifikasi:** Build produksi sukses (`npm run build`), pesan HTTP terverifikasi di `http://104.64.215.247:3000/rute`, dan fitur pencarian halte terdekat terverifikasi berfungsi normal di secure context (`http://127.0.0.1:3000/rute`).
 
+---
 
+## [2026-11-25] Review Komponen Pembelian Home Server Yang Mulia Nahlul
+
+- **Bundle Mobo + CPU + RAM:** H81 Gigabyte + Core i5 + Fan + RAM (disarankan variasi 1x8GB atau 2x8GB, hindari 2x4GB agar slot RAM tidak buntu).
+- **Storage:** SSD SATA III 2.5" KYO Kaizen 256GB (Garansi 5 tahun, 3D NAND, cukup untuk OS Ubuntu Server, Docker, DB MongoDB, dan file sistem).
+- **Power Supply (PSU):** Ditemukan pilihan `Raptor RS-550 Watt ATX DC Non-Modular` (~Rp 322.000). Analisis teknis:
+  - Positif: Sudah topologi DC-to-DC converter (OEM Soeyi), efisiensi riil ~81%, tegangan 12V stabil di beban ringan hingga 200W, kabel 18 AWG. Jauh lebih baik daripada PSU abal-abal 100 ribuan bawaan casing.
+  - Catatan: Belum bersertifikasi 80 Plus resmi dan kapasitor kelas budget. Namun untuk spek i5 Gen 4 tanpa kartu grafis diskrit (tarikan daya hanya ~35-50 Watt idle), PSU ini sudah **cukup aman dan bernilai ekonomis** di budget Rp 300 ribuan. Opsi alternatif di atasnya jika ada budget lebih: Segotep AN400W 80+ White (~Rp 380-450k) atau FSP/DeepCool PF500X.
+
+---
+
+## [2026-11-25] Finalisasi Laporan PKL & Detail Tabel Hak Akses
+
+- Laporan PKL Trans Koetaradja final telah digenerate ulang: DOCX dan PDF masing-masing 22 halaman, nomor Daftar Isi/Tabel/Gambar stabil, dan validasi DOCX lulus tanpa isu.
+- Yang Mulia Nahlul meminta rincian fitur, deskripsi hak akses, dan alur penggunaan sistem untuk dijadikan tabel laporan.
+- Role aplikasi aktual: pengunjung publik (baca dan menggunakan fitur pencarian) serta admin terautentikasi (CRUD konten/rute); pembimbing/pengelola adalah pihak evaluasi, bukan role login terpisah.
+
+---
+
+## [2026-11-25] Biodata Penulis Nahlul Warsidi
+
+### Data yang dibagikan Yang Mulia
+- Nama: **Nahlul Warsidi**.
+- Tempat lahir: Blangpidie, Kecamatan Tangan-Tangan, Gampong Gunung Cut.
+- Tanggal lahir: 1 Februari 2009.
+- Riwayat pendidikan: SD Negeri 12 Banda Aceh, SMP Negeri 16 Banda Aceh, SMK Negeri 5 Telkom Banda Aceh.
+- Jurusan: Rekayasa Perangkat Lunak (RPL).
+- Kompetensi yang dipelajari: pemrograman, pengembangan website, pemanfaatan AI, dan teknologi pendukung perangkat lunak.
+- Foto biodata menggunakan foto terbaru yang dikirim Yang Mulia.
+
+### Hasil
+- Dibuat file mandiri `output/Biodata_Penulis_Nahlul_Warsidi.docx` dan PDF.
+- Layout memakai foto di kiri serta narasi rata kanan-kiri di kolom kanan agar rapi dan tidak acak-acakan.
+- DOCX divalidasi dengan `docx_validate.py` tanpa isu.
+- Revisi layout diminta karena foto awal terlalu kecil dan spasi antar kata terlalu lebar; versi berikutnya memakai layout template asli dengan foto lebih besar, teks mengalir di samping foto, dan spasi lebih padat.
+
+---
+
+## [2026-11-25] Matriks Hak Akses (Pengunjung vs Admin)
+
+### Permintaan Yang Mulia
+- Bukan tabel naratif panjang, tetapi matriks centang: baris berisi aksi (login, logout, upload berita, upload gambar, tambah/ubah/hapus rute, dst.), kolom berisi Pengunjung dan Admin.
+- Hak admin cukup yang penting (CRUD berita, foto, rute, halte, pengaturan situs); hak pengunjung cukup lihat dan cari.
+- Dikirim sebagai dokumen.
+
+### Hasil
+- `output/Tabel_Hak_Akses_Trans_Koetaradja.docx` dan `.pdf`, satu halaman, 24 baris aksi dalam 6 kelompok (Akses Dasar, Konten Berita, Konten Galeri, Rute dan Halte, Fitur Pencarian, Pengaturan Situs), simbol ✓/✗.
+- Header tabel navy dengan teks putih, baris kelompok shading biru muda, header berulang, lebar kolom total 140 mm.
+- Catatan: administrator otomatis memiliki seluruh hak akses pengunjung.
+
+---
+
+## [2026-11-25] Pembersihan Spasi dan Koma pada Template Laporan PKL
+
+### Permintaan Yang Mulia
+- Mengikuti isi `prompt-perbaiki-dokumen.md` untuk membersihkan file `1. TEMPLATE - LAPORAN PKL 2026.docx`: hapus spasi ganda/koma berlebihan tanpa menulis ulang isi.
+
+### Hasil
+- Output: `output/TEMPLATE_LAPORAN_PKL_2026_CLEANED.docx` dan `.pdf`.
+- Menghapus 8 spasi ganda pada judul BAB/daftar isi serta 1 spasi di ujung baris alamat.
+- Tidak ada koma berlebihan yang dihapus: koma ganda, koma sebelum titik, dan koma pembuka tidak ditemukan; koma pada gelar, alamat, pengantar kalimat, dan daftar dipertahankan karena gramatikal.
+- DOCX tervalidasi; PDF A4 tetap 22 halaman.
+- Konten panjang dikirim sebagai dokumen utuh DOCX dan PDF, bukan ditempel di chat.
+
+---
+
+## [2026-11-25] Diagram Arsitektur Sistem Trans Koetaradja
+
+### Permintaan Yang Mulia
+- Menanyakan isi placeholder `[ TEMPAT DIAGRAM ARSITEKTUR SISTEM ]` pada laporan.
+- Diagram harus menjelaskan hubungan Pengguna, Frontend, Backend, MongoDB, OpenStreetMap, dan OSRM.
+
+### Hasil
+- Dibuat diagram print-friendly vertikal agar teks tetap terbaca pada halaman portrait: `output/Diagram_Arsitektur_Sistem_Trans_Koetaradja.png`.
+- Sumber editable/offline: `output/Diagram_Arsitektur_Sistem_Trans_Koetaradja.html`.
+- Komponen diagram: Pengguna/Masyarakat/Admin → HTTP/HTTPS → React.js + Tailwind CSS + Leaflet → FastAPI Python → MongoDB `trans_koetaradja`; OpenStreetMap dan OSRM ditampilkan sebagai layanan eksternal.
+- PNG dirender nyata dengan Chromium pada resolusi 2200×1800, seluruh kotak dan label diverifikasi visual tanpa clipping.
+- Label koneksi basis data diperjelas menjadi `Akses Data`; panah alur utama dibuat bidirectional; label `Ubuntu Server + systemd` dipindahkan agar tidak bertabrakan dengan komponen lain.
+
+---
+
+## [2026-11-25] Penyesuaian Teks Slide Seminar Laporan PKL 2026
+
+### Permintaan Yang Mulia
+- Mengisi teks `Template Seminar Laporan PKL dan Project Akhir - 2026.pptx` sesuai proyek Trans Koetaradja dan biodata Nahlul Warsidi tanpa mengubah foto/gambar.
+
+### Hasil
+- Script: `scripts/fill_seminar_pptx.py`.
+- Output: `output/Seminar_PKL_2026_Nahlul_Warsidi_Trans_Koetaradja.pptx` (7 slide, format 16:9).
+- Slide 1–6 diisi penuh menggunakan identitas `Nahlul Warsidi` (`NISN 0096093420`, RPL), lokasi PKL `Dinas Perhubungan Aceh` (Jl. Mayjen T. Hamzah Bendahara No. 52, Banda Aceh, 8 Juni–31 Oktober 2026), kegiatan analisis/antarmuka/backend-data, portal & fitur unggulan Website Trans Koetaradja, serta kendala sinkronisasi rute/seed dan solusinya.
+- Foto/screenshot lama bawaan template di Slide 4 dan Slide 5 dibiarkan utuh sesuai arahan Yang Mulia agar bisa diganti langsung.
+- Seluruh slide dirender ke PNG via LibreOffice + `pdftoppm` (`pptx_render.py`) dan diverifikasi visual tanpa clipping/tumpang tindih.
+
+
+---
+
+## [2026-11-26] Website Statis Profil Gampong Blower (Sukaramai)
+
+### Permintaan Yang Mulia
+- Membuat website statis (HTML5 + CSS3 + Vanilla JS) profil Gampong Blower/Sukaramai, Kecamatan Baiturrahman, Banda Aceh: hero, sejarah + timeline interaktif, pemerintahan & demografi bercounter, potensi + peta Leaflet, layanan surat dengan filter, kegiatan dengan modal, formulir aspirasi.
+- Output wajib terpisah 3 file dan dikirim sebagai folder.
+
+### Hasil
+- Folder: `/root/chipai-brain/output/gampong-blower/` berisi `index.html` (25.060 B), `style.css` (25.806 B), `script.js` (28.395 B).
+- Arsip: `/root/chipai-brain/output/gampong-blower-static.zip` (21.982 B).
+- Palet dipatuhi: `#F8F7F4` alabaster, `#143D30` emerald, `#C88A36` terracotta (dengan varian teks `#8F5D17` untuk kontras WCAG), `#1E2422` ink. Font Playfair Display + Plus Jakarta Sans. Pola geometri Aceh opacity 4%.
+- Data historis digroundkan lewat pencarian: nama "Blower" berasal dari tuan tanah Belanda **Balchover/Bolchover** (bukan hanya tangsi KNIL), kompleks Kerkhof Peucut berada di Sukaramai (~2.200 makam), luas 49,85 Ha, penduduk 4.429 jiwa, 1.290 KK, 5 jurong (Geurute, Paroi, Keumala, Singgalang, Merapi), batas Kampung Baru/Punge Blang Cut/Seutui/Neusu Jaya, Kemukiman Putro Phang.
+- Verifikasi: dirender via Chromium pada 1440px, 390px, dan 360px — tanpa horizontal overflow (scrollWidth == innerWidth), tanpa error konsol, peta Leaflet + marker kustom tampil, semua interaksi (tab era, filter surat, modal, validasi form, drawer) diuji dan lolos.
+
+### Revisi atas masukan gambar (2026-11-26)
+- Tile Leaflet/OpenStreetMap dihapus total karena server OSM mengembalikan 403 Access blocked.
+- Kolom peta diganti dengan Direktori Titik Penting statis: Kantor Keuchik, Meunasah, Kerkhof Peucut, sentra kuliner, dan lingkungan pendidikan; koordinat tetap ditampilkan sebagai informasi teks.
+- Form Sampaikan Aspirasi dihapus karena sebelumnya hanya simulasi lokal dan tidak mengirim data ke backend mana pun.
+- Form diganti menjadi Kontak & Alur Layanan dengan alur 5 langkah pengurusan surat serta catatan eksplisit bahwa situs belum memiliki kanal pengaduan daring dan data kontak perlu dikonfirmasi ke gampong.
+- Verifikasi ulang Chromium: tidak ada elemen map/form, Leaflet tidak terdefinisi, 7 section terbaca, 5 direktori, 5 langkah layanan, console errors kosong, dan tidak ada horizontal overflow pada desktop 1440px maupun mobile 390px.
+
+---
+
+## [2026-11-27] Perbaikan Foto Upload Berita & Galeri Trans Koetaradja
+
+### Permintaan Yang Mulia Nahlul
+- Mengirim screenshot admin `Kelola Berita` dengan foto berita yang tampil broken setelah upload, lalu meminta pengecekan dan perbaikan upload foto berita/galeri.
+
+### Root cause terverifikasi
+- File upload sebenarnya tersimpan di `backend/local_storage/transkoetaradja/news/` dan endpoint file merespons, tetapi database menyimpan URL `http://localhost:8001/api/files/...`.
+- Pada browser user, `localhost` menunjuk ke perangkat user sendiri, bukan VPS, sehingga gambar menjadi broken.
+- `upload_image()` me-resize semua file menjadi JPEG, tetapi nama file tetap bisa berakhiran `.png`; endpoint sebelumnya menebak MIME dari ekstensi sehingga mengirim header `image/png` untuk byte JPEG.
+
+### Perbaikan dan verifikasi
+- Menambahkan `BACKEND_URL=http://104.64.215.247:8001` ke backend `.env`.
+- Memigrasikan URL berita lama `cieie` dari localhost ke `http://104.64.215.247:8001/api/files/...`.
+- Memperbaiki route upload berita dan galeri agar memakai `BACKEND_URL` atau fallback `request.base_url`, bukan fallback localhost.
+- Memperbaiki deteksi MIME endpoint file berdasarkan format gambar aktual menggunakan Pillow.
+- Backend di-restart dan status `dishub-backend.service` terverifikasi `active`.
+- `py_compile` untuk route dan utility lulus.
+- Endpoint file terverifikasi `HTTP 200`, `content-type: image/jpeg`, checksum file respons sama dengan file storage.
+- Halaman berita publik terverifikasi menampilkan foto `cieie` dengan `naturalWidth 255` dan `ok: true` melalui browser.
+- Tidak ada gambar broken di homepage pada verifikasi browser.
+- Jalur upload PNG baru diuji: diproses ke JPEG, MIME respons benar, dan tidak menghasilkan URL localhost.
+
+
+---
+
+## [2026-11-27] Halaman Pengesahan PKL Alqis Human
+
+- Yang Mulia meminta dibuatkan halaman pengesahan Word dari data: ALQIS HUMAN, NISN 0086507964, tempat PKL BENGKEL AMIR BUBUT, LILI ASMARNI, AMIRUDDIN ARBI, SUPARDI, S.Pd, Banda Aceh 27 November 2026, Koordinator PKL Aditia Dharma, S.Pd., M.Pd., NIP 197702162006041001.
+- File dibuat memakai tabel tanpa border agar kolom kiri/kanan stabil dan mudah diedit di Word.
+- Output: `output/Halaman_Pengesahan_PKL_Alqis_Human.docx` dan PDF preview.
+- DOCX divalidasi, dirender ke PDF/PNG, dan layout satu halaman A4 terverifikasi tanpa teks terpotong atau bertabrakan.
+
+- Revisi halaman pengesahan: blok Banda Aceh sampai NIP dipindahkan dari kolom kanan ke blok satu kolom yang rata tengah secara horizontal. DOCX/PDF divalidasi dan hasil render tetap satu halaman A4.
+
+
+---
+
+## [2026-11-27] Daftar Isi PKL Alqis Human
+
+- Yang Mulia meminta hasil Word Daftar Isi langsung dibuat dari arahan nomor halaman, tanpa improvisasi.
+- Dibuat `output/Daftar_Isi_PKL_Alqis_Human.docx` dan PDF preview.
+- Struktur teks mengikuti gambar: bagian awal, BAB I-IV, subbab, dan Catatan Kegiatan PKL. Nomor diubah sesuai arahan: Kata Pengantar 5, Daftar Isi 6, Daftar Lampiran 7, Daftar Gambar 8, BAB I/subbab 1.1-1.2 9, BAB II/subbab 2.1-2.2 11, BAB III 12, 3.1-3.2 12, 3.3 13, BAB IV/subbab 4.1-4.2 15. Nomor 1.3 tetap 10 dan Catatan Kegiatan tetap 16 karena tidak diminta diubah.
+- Dokumen divalidasi dan dirender satu halaman A4; dot leader dan nomor halaman kanan terverifikasi rapi.
+
+
+- Revisi Daftar Isi terbaru: subbab dihapus penomorannya mengikuti screenshot, hanya memakai indentasi. Nomor halaman diubah: Kata Pengantar 5, Daftar Isi 6, Daftar Lampiran 7, Daftar Gambar 8, BAB I 8, Latar Belakang 8, Tujuan dan Manfaat 8, Waktu dan Aktivitas 9, BAB II 9, Sejarah Ringkas 9, Struktur Organisasi 10, Analisis Bidang 10, BAB III 10, SOP 10, Soft Skill 11, Relevansi 11, BAB IV 13, Praktik Baik 13, Kesimpulan dan Saran 13. Catatan Kegiatan tetap 16 dan Lampiran tetap tanpa nomor. File diperbarui dan render satu halaman A4 terverifikasi.
+
+
+---
+
+## [2026-11-27] Cek Storage VPS
+
+- Yang Mulia meminta cek storage VPS.
+- Status disk: total 79 GB, terpakai 13 GB (17%), sisa lega 62 GB. Inode: 9% (440K / 5.0M).
+- Pemakaian terbesar: `/root` 6.0 GB (runtime Hermes 3.9 GB, project-dishub-baru 842 MB, project-seulamat-bush 540 MB, npm cache 436 MB), `/usr` 4.8 GB, `/var` 1.4 GB (MongoDB 334 MB, apt cache 525 MB).
+- Kondisi storage sangat sehat dan aman.

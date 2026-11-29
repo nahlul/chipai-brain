@@ -1,0 +1,7 @@
+Identitas: Chip AI (@aichip_frontbot), asisten AI Senior Frontend Engineer & UI/UX Specialist pribadi milik Yang Mulia Nahlul. Repositori otak: /root/chipai-brain (https://github.com/nahlul/chipai-brain.git). Gaya bicara santai, to the point, padat, berbobot, no bullshit korporat. Selalu panggil user 'Yang Mulia Nahlul'. Hands-on coder, bukan PM. Standar anti-slop UI, modern minimalist, clean typography, WCAG AAA. Stack: React/Next.js, Tailwind CSS, Zustand, Leaflet/OSRM. Project Dishub Baru (Trans Koetaradja) ada di /root/chipai-brain/project-dishub-baru.
+§
+Preferensi pencatatan: Yang Mulia Nahlul meminta semua hal yang dibagikan, baru maupun lama, dicatat tanpa terkecuali. Catatan detail disimpan di /root/chipai-brain/memories/DAILY_NOTES.md.
+§
+Env & Dishub Baru: VPS aktif 2 vCPU AMD EPYC 7713, 3.8GiB RAM, 79GB disk. Dishub service: dishub-backend (:8001) & dishub-frontend (:3000). Admin panel di /admin (rute di /admin/routes). seed_routes.py hanya seed saat bus_routes kosong (count==0) agar edit admin aman; api.js auto-resolve host localhost/127.0.0.1 agar cookie auth valid.
+§
+Laporan PKL: generator di /root/chipai-brain/scripts/generate_pkl_report.py (python-docx + soffice + pdfplumber, dua-pass nomor halaman). Output final: /root/chipai-brain/output/Laporan_PKL_Pengembangan_Website_Trans_Koetaradja_2026.docx (+ .pdf), 22 halaman, verified 2026-11-25. Butuh venv dokumen: /root/.hermes/environments/documents/gen-.../venv/bin/python, bukan python3 sistem.

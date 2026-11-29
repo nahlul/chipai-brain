@@ -43,9 +43,18 @@ def get_object(path: str) -> Tuple[bytes, str]:
     
     data = file_path.read_bytes()
     
-    # Determine content type from extension
-    content_type = mimetypes.guess_type(str(file_path))[0] or "application/octet-stream"
-    
+    # Detect the actual encoded format, not only the filename extension.
+    # Uploads are resized to JPEG, even when the original name ends in .png.
+    try:
+        with Image.open(io.BytesIO(data)) as img:
+            detected_format = img.format
+        if detected_format and detected_format in Image.MIME:
+            content_type = Image.MIME[detected_format]
+        else:
+            content_type = mimetypes.guess_type(str(file_path))[0] or "application/octet-stream"
+    except Exception:
+        content_type = mimetypes.guess_type(str(file_path))[0] or "application/octet-stream"
+
     return data, content_type
 
 
