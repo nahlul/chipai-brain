@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin &middot; Hasil Penerimaan Data</title>
+<style>
+  :root{
+    --bg:#0B0F14; --surface:#111821; --surface-2:#161F2A;
+    --border:#243040; --border-strong:#334155;
+    --text:#E8EEF4; --muted:#95A3B3;
+    --accent:#2563EB; --accent-hover:#1D4ED8;
+    --ok:#16A34A; --danger:#DC2626;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased;
+    padding:18px 14px 60px;min-height:100vh;
+  }
+  .wrap{max-width:1180px;margin:0 auto}
+  a{color:#93C5FD;text-decoration:none;border-bottom:1px solid rgba(147,197,253,.35)}
+  a:hover{border-bottom-color:#93C5FD}
+
+  header{display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding-bottom:16px;border-bottom:1px solid var(--border);margin-bottom:20px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px}
+  .mark{width:34px;height:34px;border-radius:8px;background:linear-gradient(160deg,#2563EB,#1E40AF);
+    display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff;flex:0 0 auto}
+  header h1{font-size:15px;font-weight:650;letter-spacing:-.01em}
+  header p{font-size:12.5px;color:var(--muted);margin-top:1px}
+
+  .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  button{font-family:inherit;font-size:13px;font-weight:600;border-radius:8px;
+    border:1px solid transparent;padding:9px 14px;cursor:pointer;
+    transition:background .12s linear,border-color .12s linear}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover{background:var(--accent-hover)}
+  .btn-ghost{background:transparent;color:var(--text);border-color:var(--border-strong)}
+  .btn-ghost:hover{background:var(--surface-2)}
+  .btn-danger{background:transparent;color:#FCA5A5;border-color:rgba(220,38,38,.4)}
+  .btn-danger:hover{background:rgba(220,38,38,.12)}
+  button:disabled{opacity:.55;cursor:not-allowed}
+
+  /* LOGIN */
+  #login{max-width:400px;margin:12vh auto 0;background:var(--surface);
+    border:1px solid var(--border);border-radius:var(--radius);padding:24px}
+  #login h2{font-size:17px;font-weight:650;margin-bottom:4px}
+  #login p.sub{font-size:12.5px;color:var(--muted);margin-bottom:18px}
+  label.field span{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px}
+  label.field{margin-bottom:14px;display:block}
+  input[type=text],input[type=password]{
+    width:100%;padding:11px 12px;font-size:14px;background:var(--bg);color:var(--text);
+    border:1px solid var(--border-strong);border-radius:8px;font-family:inherit}
+  input:focus{outline:2px solid var(--accent);outline-offset:1px}
+  #login button{width:100%;margin-top:4px}
+
+  /* STATS */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+  .stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:15px 16px}
+  .stat .k{font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .stat .v{font-size:24px;font-weight:700;letter-spacing:-.02em;margin-top:5px;font-variant-numeric:tabular-nums}
+
+  /* RECORDS */
+  .rec{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:14px;margin-bottom:12px;display:grid;gap:14px;
+    grid-template-columns:112px 1fr;align-items:start}
+  @media(max-width:560px){.rec{grid-template-columns:88px 1fr;gap:11px;padding:12px}}
+  .thumb{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:7px;
+    background:#05080C;border:1px solid var(--border-strong);cursor:zoom-in;display:block}
+  .rec-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:7px}
+  .badge{font-size:11px;font-weight:600;padding:2.5px 8px;border-radius:5px;
+    background:rgba(37,99,235,.14);color:#93C5FD;border:1px solid rgba(37,99,235,.35);
+    font-family:ui-monospace,monospace}
+  .badge.seq{background:rgba(22,163,74,.12);color:#7EE2A8;border-color:rgba(22,163,74,.35)}
+  .rec-head .time{font-size:12px;color:var(--muted);font-family:ui-monospace,monospace}
+  .meta{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .meta dt{color:var(--muted);white-space:nowrap}
+  .meta dd{overflow-wrap:anywhere;color:var(--text)}
+  .ua{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+    overflow:hidden;color:var(--muted);font-size:11.5px;line-height:1.45}
+  .rec-head .spacer{flex:1 1 auto}
+  .rec-head .btn-danger{padding:5px 10px;font-size:11.5px}
+
+  .empty{text-align:center;padding:44px 16px;color:var(--muted);font-size:13.5px;
+    background:var(--surface);border:1px dashed var(--border-strong);border-radius:var(--radius)}
+  .empty strong{display:block;color:var(--text);font-size:14.5px;margin-bottom:5px;font-weight:600}
+
+  /* MODAL */
+  #modal{position:fixed;inset:0;background:rgba(4,7,11,.9);display:none;
+    align-items:center;justify-content:center;padding:22px;z-index:50}
+  #modal.show{display:flex}
+  #modal img{max-width:100%;max-height:88vh;border-radius:8px;border:1px solid var(--border-strong)}
+
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;
+    background:var(--surface-2);border:1px solid var(--border-strong);color:var(--text);
+    padding:11px 16px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;
+    transition:opacity .18s linear;z-index:60;max-width:92vw}
+  .toast.show{opacity:1}
+  .toast.err{border-color:rgba(220,38,38,.5)}
+
+  .hidden{display:none!important}
+  footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--border);
+    font-size:11.5px;color:#8B98A5;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== LOGIN ===== -->
+  <div id="login">
+    <h2>Admin Dashboard</h2>
+    <p class="sub">Masukkan token admin untuk membuka data yang diterima.</p>
+    <label class="field">
+      <span>API Base URL</span>
+      <input type="text" id="api-base" placeholder="https://domain-anda.com" autocomplete="off">
+    </label>
+    <label class="field">
+      <span>Token Admin</span>
+      <input type="password" id="token-input" placeholder="token admin" autocomplete="off">
+    </label>
+    <button class="btn-primary" id="btn-login">Masuk</button>
+    <p class="sub" id="login-msg" style="margin:12px 0 0;color:#FCA5A5"></p>
+  </div>
+
+  <!-- ===== DASHBOARD ===== -->
+  <div id="app" class="hidden">
+    <header>
+      <div class="brand">
+        <div class="mark">NET</div>
+        <div>
+          <h1>Hasil Penerimaan Data</h1>
+          <p>Foto &middot; IP &middot; Lokasi &middot; Waktu kirim</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button class="btn-ghost" id="btn-refresh">Muat Ulang</button>
+        <button class="btn-ghost" id="btn-auto">Auto-refresh: &#9675; OFF</button>
+        <button class="btn-ghost" id="btn-csv">Export CSV</button>
+        <button class="btn-ghost" id="btn-logout">Keluar</button>
+      </div>
+    </header>
+
+    <div class="stats">
+      <div class="stat"><div class="k">Total Data</div><div class="v" id="stat-total">&mdash;</div></div>
+      <div class="stat"><div class="k">User Unik</div><div class="v" id="stat-users">&mdash;</div></div>
+      <div class="stat"><div class="k">IP Unik</div><div class="v" id="stat-ips">&mdash;</div></div>
+      <div class="stat"><div class="k">Terakhir Masuk</div><div class="v" id="stat-last" style="font-size:13.5px;font-weight:600;padding-top:8px">&mdash;</div></div>
+    </div>
+
+    <div id="records"></div>
+
+    <footer>
+      Foto hanya dapat diakses dengan token admin. Setiap penghapusan menghilangkan
+      record dan file foto secara permanen dari server.
+    </footer>
+  </div>
+</div>
+
+<div id="modal"><img id="modal-img" alt="Foto ukuran penuh"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var store = { token:null, base:"", records:[], timer:null, blobCache:{} };
+
+  // ---------- util ----------
+  function toast(msg, isErr){
+    var t = $("toast");
+    t.textContent = msg;
+    t.className = "toast show" + (isErr ? " err" : "");
+    clearTimeout(t._h);
+    t._h = setTimeout(function(){ t.className = "toast"; }, 3200);
+  }
+  function api(path){ return store.base + path; }
+  function esc(s){
+    return String(s === null || s === undefined ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+  function fmtTime(iso){
+    try{
+      var d = new Date(iso);
+      return d.toLocaleString("id-ID",{hour12:false, day:"2-digit", month:"2-digit",
+        year:"numeric", hour:"2-digit", minute:"2-digit", second:"2-digit"});
+    }catch(e){ return iso; }
+  }
+  function headers(extra){
+    var h = extra || {};
+    h["X-Admin-Token"] = store.token;
+    return h;
+  }
+
+  // ---------- login ----------
+  (function initLogin(){
+    var saved = sessionStorage.getItem("admin_token");
+    var savedBase = sessionStorage.getItem("admin_base");
+    if (savedBase !== null) $("api-base").value = savedBase;
+    if (!savedBase){ $("api-base").value = location.origin; }
+    if (saved){
+      store.token = saved; store.base = savedBase || location.origin;
+      openApp();
+    }
+  })();
+
+  $("btn-login").addEventListener("click", function(){
+    var tok = $("token-input").value.trim();
+    var base = $("api-base").value.trim().replace(/\/$/, "");
+    if (!tok){ $("login-msg").textContent = "Token admin wajib diisi."; return; }
+    if (!base){ $("login-msg").textContent = "API Base URL wajib diisi."; return; }
+
+    $("btn-login").disabled = true;
+    $("login-msg").textContent = "";
+
+    fetch(base + "/api/admin/stats", {headers:{"X-Admin-Token":tok}})
+      .then(function(r){
+        if (r.status === 401) throw new Error("Token admin tidak valid.");
+        if (!r.ok) throw new Error("API menolak koneksi (" + r.status + ").");
+        return r.json();
+      })
+      .then(function(){
+        store.token = tok; store.base = base;
+        sessionStorage.setItem("admin_token", tok);
+        sessionStorage.setItem("admin_base", base);
+        openApp();
+      })
+      .catch(function(err){
+        $("login-msg").textContent = err.message || "Gagal masuk.";
+        $("btn-login").disabled = false;
+      });
+  });
+
+  $("token-input").addEventListener("keydown", function(e){
+    if (e.key === "Enter") $("btn-login").click();
+  });
+
+  function openApp(){
+    $("login").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    loadAll();
+  }
+
+  $("btn-logout").addEventListener("click", function(){
+    sessionStorage.removeItem("admin_token");
+    store.token = null;
+    stopAuto();
+    $("app").classList.add("hidden");
+    $("login").classList.remove("hidden");
+    $("btn-login").disabled = false;
+  });
+
+  // ---------- data ----------
+  function loadAll(){
+    Promise.all([
+      fetch(api("/api/admin/stats"), {headers:headers()}).then(function(r){ return r.json(); }),
+      fetch(api("/api/admin/records?limit=100"), {headers:headers()}).then(function(r){ return r.json(); })
+    ]).then(function(res){
+      var stats = res[0], list = res[1];
+      $("stat-total").textContent = stats.total_records;
+      $("stat-users").textContent = stats.unique_users;
+      $("stat-ips").textContent = stats.unique_ips;
+      store.records = list.records || [];
+      $("stat-last").textContent = store.records.length
+        ? new Date(store.records[0].created_at).toLocaleTimeString("id-ID",{hour12:false})
+        : "\u2014";
+      render();
+    }).catch(function(err){
+      toast("Gagal memuat data: " + (err.message || err), true);
+    });
+  }
+
+  function render(){
+    var host = $("records");
+    if (!store.records.length){
+      host.innerHTML = '<div class="empty"><strong>Belum ada data masuk</strong>' +
+        'Buka halaman publik, aktifkan kamera, lalu kirim satu foto untuk melihat hasilnya di sini.</div>';
+      return;
+    }
+    var html = "";
+    store.records.forEach(function(r){
+      var geo = (r.lat !== null && r.lon !== null && r.lat !== undefined)
+        ? '<a href="https://www.openstreetmap.org/?mlat=' + r.lat + '&mlon=' + r.lon +
+          '#map=17/' + r.lat + '/' + r.lon + '" target="_blank" rel="noopener">' +
+          Number(r.lat).toFixed(5) + ", " + Number(r.lon).toFixed(5) + '</a>' +
+          (r.accuracy ? ' (&plusmn;' + Math.round(r.accuracy) + ' m)' : '')
+        : '<span style="color:#64748B">tidak tersedia</span>';
+
+      html +=
+        '<div class="rec" data-id="' + esc(r.id) + '">' +
+          '<img class="thumb" alt="Foto dari ' + esc(r.user_label) + '"' +
+            ' data-photo="' + esc(r.photo_url) + '" data-id="' + esc(r.id) + '">' +
+          '<div>' +
+            '<div class="rec-head">' +
+              '<span class="badge">' + esc(r.user_label) + '</span>' +
+              '<span class="badge seq">kiriman ke-' + esc(r.submission_seq) + '</span>' +
+              '<span class="time">' + esc(fmtTime(r.created_at)) + '</span>' +
+              '<span class="spacer"></span>' +
+              '<button class="btn-danger" data-del="' + esc(r.id) + '">Hapus</button>' +
+            '</div>' +
+            '<dl class="meta">' +
+              '<dt>IP</dt><dd>' + esc(r.client_ip) + '</dd>' +
+              '<dt>Lokasi</dt><dd>' + geo + '</dd>' +
+              '<dt>Perangkat</dt><dd class="ua" title="' + esc(r.user_agent || "") + '">' + esc(r.user_agent || "—") + '</dd>' +
+            '</dl>' +
+          '</div>' +
+        '</div>';
+    });
+    host.innerHTML = html;
+
+    // muat thumbnail via fetch ber-header token (foto diproteksi)
+    host.querySelectorAll("img.thumb").forEach(function(img){
+      loadThumb(img);
+    });
+    host.querySelectorAll("[data-del]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var id = btn.getAttribute("data-del");
+        if (!confirm("Hapus record ini beserta fotonya? Tindakan ini permanen.")) return;
+        fetch(api("/api/admin/records/" + id), {method:"DELETE", headers:headers()})
+          .then(function(r){ return r.json(); })
+          .then(function(){ toast("Record dihapus."); loadAll(); })
+          .catch(function(){ toast("Gagal menghapus record.", true); });
+      });
+    });
+    host.querySelectorAll("img.thumb").forEach(function(img){
+      img.addEventListener("click", function(){
+        if (!img.src || img.src.indexOf("blob:") !== 0) return;
+        $("modal-img").src = img.src;
+        $("modal").classList.add("show");
+      });
+    });
+  }
+
+  function loadThumb(img){
+    var path = img.getAttribute("data-photo");
+    var id = img.getAttribute("data-id");
+    if (store.blobCache[id]){
+      img.src = store.blobCache[id];
+      return;
+    }
+    fetch(api(path), {headers:headers()})
+      .then(function(r){
+        if (!r.ok) throw new Error("foto " + r.status);
+        return r.blob();
+      })
+      .then(function(blob){
+        var url = URL.createObjectURL(blob);
+        store.blobCache[id] = url;
+        img.src = url;
+      })
+      .catch(function(){
+        img.style.opacity = ".35";
+        img.title = "Gagal memuat foto";
+      });
+  }
+
+  $("modal").addEventListener("click", function(){ $("modal").classList.remove("show"); });
+
+  // ---------- toolbar ----------
+  $("btn-refresh").addEventListener("click", function(){ loadAll(); toast("Data dimuat ulang."); });
+
+  function stopAuto(){
+    if (store.timer){ clearInterval(store.timer); store.timer = null; }
+    $("btn-auto").innerHTML = "Auto-refresh: &#9675; OFF";
+  }
+  $("btn-auto").addEventListener("click", function(){
+    if (store.timer){
+      stopAuto();
+    } else {
+      store.timer = setInterval(loadAll, 5000);
+      $("btn-auto").innerHTML = "Auto-refresh: &#9679; ON";
+      toast("Auto-refresh aktif setiap 5 detik.");
+    }
+  });
+
+  $("btn-csv").addEventListener("click", function(){
+    if (!store.records.length){ toast("Belum ada data untuk diexport.", true); return; }
+    var rows = [["user_label","submission_seq","created_at","client_ip","lat","lon","accuracy","record_id"]];
+    store.records.forEach(function(r){
+      rows.push([r.user_label, r.submission_seq, r.created_at, r.client_ip,
+        r.lat === null ? "" : r.lat, r.lon === null ? "" : r.lon,
+        r.accuracy === null ? "" : r.accuracy, r.id]);
+    });
+    var csv = rows.map(function(row){
+      return row.map(function(c){
+        var s = String(c === null || c === undefined ? "" : c);
+        return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s;
+      }).join(",");
+    }).join("\n");
+
+    var blob = new Blob(["\ufeff" + csv], {type:"text/csv;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "checkins-" + new Date().toISOString().slice(0,19).replace(/[:T]/g,"-") + ".csv";
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  });
+})();
+</script>
+</body>
+</html>

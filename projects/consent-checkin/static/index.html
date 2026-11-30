@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Portal Diagnostik Jaringan & Verifikasi Identitas</title>
+<style>
+  :root{
+    --bg:#0B0F14;
+    --surface:#111821;
+    --surface-2:#161F2A;
+    --border:#243040;
+    --border-strong:#334155;
+    --text:#E8EEF4;
+    --muted:#95A3B3;
+    --accent:#2563EB;
+    --accent-hover:#1D4ED8;
+    --ok:#16A34A;
+    --warn:#B45309;
+    --danger:#DC2626;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:15px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    padding:20px 16px 56px;
+    min-height:100vh;
+  }
+  .wrap{max-width:620px;margin:0 auto}
+
+  header{display:flex;align-items:center;gap:10px;padding-bottom:18px;border-bottom:1px solid var(--border);margin-bottom:24px}
+  .mark{
+    width:34px;height:34px;border-radius:8px;
+    background:linear-gradient(160deg,#2563EB,#1E40AF);
+    display:grid;place-items:center;flex:0 0 auto;
+    font-weight:700;font-size:13px;letter-spacing:.5px;color:#fff;
+  }
+  header h1{font-size:15px;font-weight:650;letter-spacing:-.01em}
+  header p{font-size:12.5px;color:var(--muted);margin-top:1px}
+
+  h2{font-size:17px;font-weight:650;letter-spacing:-.015em}
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:20px;
+    margin-bottom:16px;
+  }
+  .card-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px}
+  .step{
+    flex:0 0 auto;width:22px;height:22px;border-radius:6px;
+    background:var(--surface-2);border:1px solid var(--border-strong);
+    display:grid;place-items:center;
+    font-size:11.5px;font-weight:700;color:var(--muted);
+  }
+  .step.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .card-head p{font-size:13px;color:var(--muted);margin-top:2px}
+
+  .kv{display:grid;grid-template-columns:1fr auto;gap:8px 16px;font-size:13.5px;margin-top:4px}
+  .kv dt{color:var(--muted)}
+  .kv dd{text-align:right;font-variant-numeric:tabular-nums;word-break:break-all;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:var(--text)}
+
+  label.field{display:block;margin-top:14px}
+  label.field span{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px;letter-spacing:.01em}
+  input[type=text]{
+    width:100%;padding:11px 12px;font-size:15px;
+    background:var(--bg);color:var(--text);
+    border:1px solid var(--border-strong);border-radius:8px;
+    font-family:inherit;
+  }
+  input[type=text]:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+
+  .consent{
+    display:flex;gap:11px;align-items:flex-start;
+    background:var(--surface-2);border:1px solid var(--border-strong);
+    border-radius:8px;padding:12px 13px;margin-top:14px;
+  }
+  .consent input{margin-top:3px;width:16px;height:16px;flex:0 0 auto;accent-color:var(--accent);cursor:pointer}
+  .consent label{font-size:12.5px;color:var(--text);line-height:1.5;cursor:pointer}
+
+  button{
+    font-family:inherit;font-size:14px;font-weight:600;
+    border-radius:8px;border:1px solid transparent;
+    padding:11px 16px;cursor:pointer;width:100%;
+    transition:background .12s linear,border-color .12s linear;
+  }
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover:not(:disabled){background:var(--accent-hover)}
+  .btn-primary:disabled{background:#1B2532;color:#94A3B8;cursor:not-allowed;border-color:var(--border-strong)}
+  .btn-ghost{background:transparent;color:var(--text);border-color:var(--border-strong)}
+  .btn-ghost:hover{background:var(--surface-2)}
+  .btn-row{display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px}
+  @media(min-width:520px){.btn-row{grid-template-columns:1fr 1fr}}
+
+  .note{
+    font-size:12px;color:var(--muted);margin-top:12px;
+    padding-left:12px;border-left:2px solid var(--border-strong);line-height:1.55;
+  }
+  .note strong{color:var(--text);font-weight:600}
+
+  .status{
+    display:none;align-items:flex-start;gap:9px;
+    font-size:12.5px;padding:11px 12px;border-radius:8px;margin-top:14px;
+    border:1px solid transparent;line-height:1.5;
+  }
+  .status.show{display:flex}
+  .status.ok{background:rgba(22,163,74,.09);border-color:rgba(22,163,74,.35);color:#7EE2A8}
+  .status.err{background:rgba(220,38,38,.09);border-color:rgba(220,38,38,.35);color:#FCA5A5}
+  .status.info{background:rgba(37,99,235,.09);border-color:rgba(37,99,235,.35);color:#93C5FD}
+
+  .cam{
+    display:none;margin-top:16px;
+    border-radius:8px;overflow:hidden;
+    border:1px solid var(--border-strong);background:#05080C;
+  }
+  .cam.show{display:block}
+  .cam video,.cam img{width:100%;display:block;aspect-ratio:4/3;object-fit:cover}
+  .cam-meta{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:9px 12px;font-size:11.5px;color:var(--muted);
+    border-top:1px solid var(--border);font-family:ui-monospace,monospace;
+  }
+  .live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#EF4444;margin-right:5px;vertical-align:middle}
+
+  .receipt{
+    display:none;margin-top:16px;padding:14px 15px;
+    background:var(--surface-2);border:1px solid rgba(22,163,74,.4);
+    border-radius:8px;
+  }
+  .receipt.show{display:block}
+  .receipt h3{font-size:13.5px;font-weight:650;color:#7EE2A8;margin-bottom:6px}
+  .receipt p{font-size:12.5px;color:var(--text);font-family:ui-monospace,monospace;line-height:1.7}
+  .receipt a{color:#93C5FD;font-size:12.5px;text-decoration:none;border-bottom:1px solid rgba(147,197,253,.4)}
+
+  footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--border);font-size:11.5px;color:#8B98A5;line-height:1.6}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="mark">NET</div>
+    <div>
+      <h1>Portal Diagnostik Jaringan</h1>
+      <p>Cek IP &middot; Cek Lokasi &middot; Verifikasi Identitas</p>
+    </div>
+  </header>
+
+  <!-- STEP 1: IP -->
+  <section class="card">
+    <div class="card-head">
+      <div class="step active">1</div>
+      <div>
+        <h2>Diagnostik Koneksi</h2>
+        <p>Alamat IP publik dan perangkat yang sedang Anda gunakan.</p>
+      </div>
+    </div>
+    <dl class="kv">
+      <dt>IP Publik</dt><dd id="ip-val">memuat&hellip;</dd>
+      <dt>Perangkat</dt><dd id="ua-val">memuat&hellip;</dd>
+      <dt>Waktu Server</dt><dd id="time-val">&mdash;</dd>
+    </dl>
+  </section>
+
+  <!-- STEP 2: IDENTITAS + IZIN -->
+  <section class="card">
+    <div class="card-head">
+      <div class="step">2</div>
+      <div>
+        <h2>Identitas &amp; Persetujuan</h2>
+        <p>Data pada tahap ini akan dikirim ke panel admin untuk verifikasi.</p>
+      </div>
+    </div>
+
+    <label class="field">
+      <span>Nama / ID Pengguna</span>
+      <input type="text" id="user-label" placeholder="contoh: user:1" autocomplete="off" maxlength="100">
+    </label>
+
+    <div class="consent">
+      <input type="checkbox" id="consent-box">
+      <label for="consent-box">
+        Saya memahami dan <strong>menyetujui</strong> pengambilan <strong>foto kamera depan</strong> serta
+        <strong>koordinat lokasi</strong> saya untuk dikirimkan ke panel admin pada saat saya menekan tombol kirim.
+        Saya dapat menolak dan tidak ada data yang diambil.
+      </label>
+    </div>
+
+    <div class="note">
+      <strong>Yang dikirim ke admin:</strong> foto selfie, koordinat GPS (jika diizinkan), alamat IP,
+      User-Agent perangkat, label pengguna, dan waktu kirim. Tidak ada penangkapan foto di latar belakang &mdash;
+      foto hanya diambil saat Anda menekan tombol.
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" id="btn-enable" disabled>Aktifkan Kamera &amp; Lokasi</button>
+      <button class="btn-ghost" id="btn-stop" disabled>Hentikan Kamera</button>
+    </div>
+
+    <div class="status" id="status-box"></div>
+  </section>
+
+  <!-- STEP 3: PREVIEW + KIRIM -->
+  <section class="card" id="card-camera" style="display:none">
+    <div class="card-head">
+      <div class="step">3</div>
+      <div>
+        <h2>Pratinjau &amp; Pengambilan Foto</h2>
+        <p>Periksa hasil foto sebelum dikirim. Anda bisa mengulang.</p>
+      </div>
+    </div>
+
+    <div class="cam" id="cam-live">
+      <video id="video" autoplay playsinline muted></video>
+      <div class="cam-meta"><span><span class="live-dot"></span>Kamera depan &middot; langsung</span><span id="cam-res">&mdash;</span></div>
+    </div>
+
+    <div class="cam" id="cam-shot">
+      <img id="photo-preview" alt="Pratinjau foto yang akan dikirim">
+      <div class="cam-meta"><span>Pratinjau foto</span><span id="shot-size">&mdash;</span></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-ghost" id="btn-capture">Ambil Foto</button>
+      <button class="btn-primary" id="btn-send" disabled>Kirim ke Admin</button>
+    </div>
+
+    <div class="btn-row" style="grid-template-columns:1fr">
+      <button class="btn-ghost hidden" id="btn-retake">Ambil Ulang Foto</button>
+    </div>
+
+    <div class="receipt" id="receipt"></div>
+  </section>
+
+  <footer>
+    Data lokasi hanya tersedia bila Anda mengizinkan prompt browser. Kamera memerlukan koneksi
+    HTTPS atau <code>localhost</code>. Semua data yang dikirim dapat dihapus oleh admin.
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var $ = function(id){ return document.getElementById(id); };
+  var state = { stream:null, photoDataUrl:null, coords:null, geo:null, started:false };
+
+  // ---------- util ----------
+  function setStatus(kind, html){
+    var b = $("status-box");
+    b.className = "status show " + kind;
+    b.innerHTML = html;
+  }
+  function clearStatus(){ $("status-box").className = "status"; $("status-box").innerHTML = ""; }
+  function fmtNum(n, d){ return (n===null||n===undefined||isNaN(n)) ? "\u2014" : Number(n).toFixed(d); }
+  function nowLocal(){ return new Date().toLocaleTimeString("id-ID",{hour12:false}); }
+
+  // ---------- gate tombol aktif ----------
+  function syncGate(){
+    var ok = $("consent-box").checked && $("user-label").value.trim().length > 0;
+    $("btn-enable").disabled = !ok || state.started;
+    $("btn-enable").textContent = state.started ? "Kamera Aktif" : "Aktifkan Kamera & Lokasi";
+  }
+  $("consent-box").addEventListener("change", syncGate);
+  $("user-label").addEventListener("input", syncGate);
+  syncGate();
+
+  // ---------- step 1: IP ----------
+  fetch("/api/ip", {cache:"no-store"})
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      $("ip-val").textContent = d.client_ip || "\u2014";
+      var ua = d.user_agent || "";
+      var label = "Tidak dikenal";
+      if (/Android/i.test(ua)) label = "Android";
+      else if (/iPhone|iPad|iPod/i.test(ua)) label = "iOS (Safari/WebKit)";
+      else if (/Windows/i.test(ua)) label = "Windows";
+      else if (/Mac OS X/i.test(ua)) label = "macOS";
+      else if (/Linux/i.test(ua)) label = "Linux";
+      $("ua-val").textContent = label;
+      if (d.server_time){
+        var t = new Date(d.server_time);
+        $("time-val").textContent = t.toLocaleString("id-ID",{hour12:false});
+      }
+    })
+    .catch(function(){ $("ip-val").textContent = "gagal memuat"; });
+
+  // ---------- step 2: izin kamera + lokasi ----------
+  $("btn-enable").addEventListener("click", function(){
+    if (!window.isSecureContext){
+      setStatus("err", "<span>&#9888;</span><span><strong>Kamera diblokir browser.</strong> Halaman ini harus dibuka lewat <strong>HTTPS</strong> atau <code>localhost</code>. " + location.origin + " saat ini tidak aman untuk akses kamera.</span>");
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      setStatus("err", "<span>&#9888;</span><span>Browser ini tidak mendukung akses kamera (getUserMedia).</span>");
+      return;
+    }
+
+    $("btn-enable").disabled = true;
+    setStatus("info", "<span>&#8987;</span><span>Menunggu izin kamera dan lokasi&hellip; pilih <strong>Izinkan</strong> pada prompt browser.</span>");
+
+    var gotVideo = false, gotGeo = false, failed = [];
+
+    function maybeDone(){
+      if (gotVideo && (gotGeo || failed.length)) finishEnable();
+    }
+
+    navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: "user" }, width:{ideal:1280}, height:{ideal:960} },
+      audio: false
+    }).then(function(stream){
+      state.stream = stream;
+      gotVideo = true;
+      var v = $("video");
+      v.srcObject = stream;
+      v.play().catch(function(){});
+      var track = stream.getVideoTracks()[0];
+      if (track && track.getSettings){
+        var s = track.getSettings();
+        if (s.width && s.height){ $("cam-res").textContent = s.width + "\u00d7" + s.height; }
+      }
+      maybeDone();
+    }).catch(function(err){
+      failed.push("kamera");
+      var msg = (err && err.name) || "Error";
+      if (msg === "NotAllowedError") msg = "Izin kamera ditolak pengguna.";
+      else if (msg === "NotFoundError") msg = "Kamera depan tidak ditemukan pada perangkat ini.";
+      else if (msg === "NotReadableError") msg = "Kamera sedang dipakai aplikasi lain.";
+      setStatus("err", "<span>&#9888;</span><span><strong>Kamera gagal:</strong> " + msg + "</span>");
+      $("btn-enable").disabled = false;
+      syncGate();
+    });
+
+    if (navigator.geolocation){
+      navigator.geolocation.getCurrentPosition(function(pos){
+        gotGeo = true;
+        state.geo = { lat: pos.coords.latitude, lon: pos.coords.longitude, acc: pos.coords.accuracy };
+        maybeDone();
+      }, function(err){
+        failed.push("lokasi");
+        state.geo = null;
+        maybeDone();
+      }, { enableHighAccuracy:true, timeout:12000, maximumAge:0 });
+    } else {
+      failed.push("lokasi");
+    }
+
+    function finishEnable(){
+      state.started = gotVideo;
+      if (!gotVideo){ syncGate(); return; }
+
+      $("card-camera").style.display = "block";
+      $("cam-live").classList.add("show");
+      $("cam-shot").classList.remove("show");
+      $("btn-enable").textContent = "Kamera Aktif";
+      $("btn-enable").disabled = true;
+      $("btn-stop").disabled = false;
+      $("btn-capture").disabled = false;
+
+      var parts = [];
+      parts.push("Kamera aktif.");
+      if (state.geo){
+        parts.push("Lokasi terdeteksi (&plusmn;" + Math.round(state.geo.acc) + " m).");
+        setStatus("ok", "<span>&#10003;</span><span>" + parts.join(" ") + " Tekan <strong>Ambil Foto</strong>, cek pratinjau, lalu kirim.</span>");
+      } else {
+        parts.push("Izin lokasi tidak diberikan &mdash; foto tetap bisa dikirim tanpa koordinat.");
+        setStatus("info", "<span>&#8505;</span><span>" + parts.join(" ") + "</span>");
+      }
+      $("card-camera").scrollIntoView({behavior:"smooth", block:"start"});
+    }
+  });
+
+  // ---------- hentikan kamera ----------
+  $("btn-stop").addEventListener("click", function(){
+    if (state.stream){ state.stream.getTracks().forEach(function(t){ t.stop(); }); state.stream = null; }
+    state.started = false;
+    state.photoDataUrl = null;
+    $("cam-live").classList.remove("show");
+    $("cam-shot").classList.remove("show");
+    $("card-camera").style.display = "none";
+    $("btn-stop").disabled = true;
+    $("btn-capture").disabled = true;
+    $("btn-send").disabled = true;
+    $("btn-retake").classList.add("hidden");
+    $("receipt").classList.remove("show");
+    clearStatus();
+    syncGate();
+  });
+
+  // ---------- step 3: ambil foto ----------
+  $("btn-capture").addEventListener("click", function(){
+    if (!state.stream) return;
+    var v = $("video");
+    var w = v.videoWidth || 1280, h = v.videoHeight || 960;
+    var maxW = 900;
+    if (w > maxW){ h = Math.round(h * (maxW / w)); w = maxW; }
+
+    var c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    var ctx = c.getContext("2d");
+    ctx.drawImage(v, 0, 0, w, h);
+
+    state.photoDataUrl = c.toDataURL("image/jpeg", 0.86);
+
+    $("photo-preview").src = state.photoDataUrl;
+    $("cam-shot").classList.add("show");
+    $("cam-live").classList.remove("show");
+    $("shot-size").textContent = w + "\u00d7" + h;
+    $("btn-capture").disabled = true;
+    $("btn-capture").classList.add("hidden");
+    $("btn-send").disabled = false;
+    $("btn-retake").classList.remove("hidden");
+    setStatus("info", "<span>&#8505;</span><span>Foto siap. Periksa pratinjau &mdash; bila sudah cocok, tekan <strong>Kirim ke Admin</strong>.</span>");
+  });
+
+  // ---------- ambil ulang ----------
+  $("btn-retake").addEventListener("click", function(){
+    state.photoDataUrl = null;
+    $("cam-shot").classList.remove("show");
+    $("cam-live").classList.add("show");
+    $("btn-capture").disabled = false;
+    $("btn-capture").classList.remove("hidden");
+    $("btn-send").disabled = true;
+    $("btn-retake").classList.add("hidden");
+    $("receipt").classList.remove("show");
+    clearStatus();
+  });
+
+  // ---------- kirim ----------
+  $("btn-send").addEventListener("click", function(){
+    var label = $("user-label").value.trim();
+    if (!label){ setStatus("err", "<span>&#9888;</span><span>ID Pengguna masih kosong.</span>"); return; }
+    if (!$("consent-box").checked){ setStatus("err", "<span>&#9888;</span><span>Centang persetujuan terlebih dahulu.</span>"); return; }
+    if (!state.photoDataUrl){ setStatus("err", "<span>&#9888;</span><span>Belum ada foto yang diambil.</span>"); return; }
+
+    $("btn-send").disabled = true;
+    $("btn-send").textContent = "Mengirim\u2026";
+
+    var payload = {
+      user_label: label,
+      consent_accepted: true,
+      photo_data_url: state.photoDataUrl,
+      lat: state.geo ? state.geo.lat : null,
+      lon: state.geo ? state.geo.lon : null,
+      accuracy: state.geo ? state.geo.acc : null
+    };
+
+    fetch("/api/checkin", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify(payload)
+    }).then(function(r){
+      return r.json().then(function(d){ return {ok:r.ok, data:d}; });
+    }).then(function(res){
+      if (!res.ok){
+        throw new Error((res.data && res.data.detail) || "Gagal mengirim data.");
+      }
+      var d = res.data;
+      var t = new Date(d.created_at);
+      var jam = t.toLocaleTimeString("id-ID",{hour12:false});
+      var rc = $("receipt");
+      rc.innerHTML =
+        "<h3>Data terkirim ke admin</h3>" +
+        "<p>" + d.user_label + " &middot; kiriman ke-" + d.submission_seq + " &middot; " + jam + " WIB-server<br>" +
+        "<span style='color:#95A3B3'>id: " + d.record_id.slice(0,8) + "</span></p>";
+      rc.classList.add("show");
+      setStatus("ok", "<span>&#10003;</span><span>Berhasil. Admin dapat membuka <a href='/admin' target='_blank' style='color:#93C5FD'>dashboard hasil</a> untuk melihat data ini.</span>");
+      $("btn-send").disabled = true;
+      $("btn-send").textContent = "Terkirim";
+      $("btn-retake").classList.remove("hidden");
+    }).catch(function(err){
+      setStatus("err", "<span>&#9888;</span><span>" + (err.message || "Gagal mengirim data.") + "</span>");
+      $("btn-send").disabled = false;
+      $("btn-send").textContent = "Kirim ke Admin";
+    });
+  });
+
+  window.addEventListener("beforeunload", function(){
+    if (state.stream){ state.stream.getTracks().forEach(function(t){ t.stop(); }); }
+  });
+})();
+</script>
+</body>
+</html>

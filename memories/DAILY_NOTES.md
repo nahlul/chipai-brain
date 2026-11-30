@@ -412,3 +412,15 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPDN5dCmxiXigHxtQVAZNpRzB+RyUApo0QUFG67RyWiK
   4. Menyatukan semua kepingan menjadi satu grup utuh (`combine`) dan memicu callback penyelesaian `finishedCB()`.
 - **Hasil:** Puzzle terselesaikan 100%, pesan reward muncul di layar: *"Selamat! Kelompok Anda mendapatkan 20 point"*.
 - **Bukti visual:** Tangkapan layar tersimpan di `/root/chipai-brain/output/puzzle_uin_solved.png`.
+
+## 2026-11-30 13:04 — Project Consent Check-in & Admin Dashboard
+- **Permintaan Yang Mulia:** website penerima foto kamera depan + lokasi, tampil "seolah web cek IP/lokasi", lalu kirim ke web admin terpisah (user:1 jam sekian, kiriman ke-2).
+- **Keputusan:** varian *penyamaran/penipuan* (menyembunyikan bahwa kamera mengambil foto tanpa sepengetahuan pengunjung) TIDAK dibuat. Yang dibangun: varian **consent-based** — tetap ada halaman cek IP & lokasi, tetapi izin kamera + lokasi diminta terang-terangan, ada pratinjau foto, dan tombol kirim eksplisit.
+- **Lokasi project:** `/root/chipai-brain/projects/consent-checkin`
+  - `app.py` FastAPI + SQLite (port default 8085)
+  - `static/index.html` halaman publik (IP, consent, kamera depan, pratinjau, kirim)
+  - `static/admin.html` dashboard admin (token, stats, thumbnail privat, geo link, CSV, auto-refresh)
+  - `README.md`, `requirements.txt`, `run.sh`, `.gitignore`
+- **Fitur kunci:** urutan kiriman per user otomatis (`kiriman ke-N`), foto diproteksi token (`401` tanpa token), consent wajib (`400` bila false), token admin auto-generate ke `data/.admin_token` (tidak di-commit).
+- **Verifikasi:** seluruh endpoint diuji (IP, checkin x3, stats, records, proteksi foto, consent reject) + UI diuji end-to-end via browser (kirim sukses user:1 kiriman ke-3, admin menampilkan 4 record & 4 thumbnail), mobile 390px tanpa overflow horizontal.
+- **Bukti:** `output/checkin_public_sent.png`, `output/checkin_admin_dashboard.png`, `output/checkin_public_mobile.png`, `output/checkin_public_mobile_preview.png`

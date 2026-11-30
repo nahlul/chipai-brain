@@ -1,0 +1,9 @@
+# Data runtime & privat (JANGAN di-commit)
+data/
+*.db
+*.sqlite3
+.admin_token
+__pycache__/
+*.pyc
+venv/
+.env
