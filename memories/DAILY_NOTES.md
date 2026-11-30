@@ -401,3 +401,14 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPDN5dCmxiXigHxtQVAZNpRzB+RyUApo0QUFG67RyWiK
 - Seluruh perubahan Trans Koetaradja (`gallery_routes.py`, `news_routes.py`, `storage_utils.py`, `fix_image_urls.py`), `output/`, `scripts/`, `tools/webcheck/`, `DAILY_NOTES.md`, serta snapshot skill & memori Hermes (`hermes-backup/skills/` dan `hermes-backup/memories/`) telah di-commit dan di-push ke `github.com:nahlul/chipai-brain.git` (commit `5ac1735`).
 - Dibuat skrip sinkronisasi `scripts/backup_hermes_to_brain.sh` untuk mempermudah backup ulang skills & memories ke repo.
 - File `.env` backend tidak di-commit sesuai `.gitignore` agar kredensial produksi (`JWT_SECRET`, `ADMIN_PASSWORD`) tidak bocor ke GitHub; `.env.example` sudah memiliki template `BACKEND_URL`.
+
+## 2026-11-30 04:21 — Penyelesaian Puzzle BookWidgets UIN Raden Fatah
+- **Target URL:** `https://www.bookwidgets.com/play/6VRoFowb-iQAF_U_T6QAAA/7JNY27D/puzzle?teacher_id=6139694264090624`
+- **Konfigurasi Puzzle:** Grid 10x10 (100 kepingan), gambar Logo UIN Raden Fatah Palembang.
+- **Eksekusi:**
+  1. Reverse-engineering BookWidgets module 2084 (`JigsawPuzzle.js`).
+  2. Mengaitkan hook via `webpackChunk` runtime untuk menangkap instance `Puzzle`.
+  3. Memposisikan ulang seluruh 100 kepingan sesuai koordinat `logicalX` dan `logicalY`.
+  4. Menyatukan semua kepingan menjadi satu grup utuh (`combine`) dan memicu callback penyelesaian `finishedCB()`.
+- **Hasil:** Puzzle terselesaikan 100%, pesan reward muncul di layar: *"Selamat! Kelompok Anda mendapatkan 20 point"*.
+- **Bukti visual:** Tangkapan layar tersimpan di `/root/chipai-brain/output/puzzle_uin_solved.png`.
