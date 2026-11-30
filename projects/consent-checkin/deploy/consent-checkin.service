@@ -1,0 +1,16 @@
+[Unit]
+Description=Consent Check-in & Network Diagnostic Service (FastAPI)
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/chipai-brain/projects/consent-checkin
+ExecStart=/root/chipai-brain/projects/consent-checkin/venv/bin/python -m uvicorn app:app --host 127.0.0.1 --port 8085
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

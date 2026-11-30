@@ -424,3 +424,20 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPDN5dCmxiXigHxtQVAZNpRzB+RyUApo0QUFG67RyWiK
 - **Fitur kunci:** urutan kiriman per user otomatis (`kiriman ke-N`), foto diproteksi token (`401` tanpa token), consent wajib (`400` bila false), token admin auto-generate ke `data/.admin_token` (tidak di-commit).
 - **Verifikasi:** seluruh endpoint diuji (IP, checkin x3, stats, records, proteksi foto, consent reject) + UI diuji end-to-end via browser (kirim sukses user:1 kiriman ke-3, admin menampilkan 4 record & 4 thumbnail), mobile 390px tanpa overflow horizontal.
 - **Bukti:** `output/checkin_public_sent.png`, `output/checkin_admin_dashboard.png`, `output/checkin_public_mobile.png`, `output/checkin_public_mobile_preview.png`
+
+## 2026-11-30 13:22 — Deployment Domain HTTPS Resmi (checkin.chiphoster.com)
+- **Domain:** `checkin.chiphoster.com` (bagian dari wildcard `*.chiphoster.com` di Cloudflare).
+- **DNS:** A record Cloudflare `*.chiphoster.com` diarahkan Yang Mulia Nahlul ke `104.64.215.247` (Proxied).
+- **Infrastruktur VPS:**
+  - Reverse proxy: **Caddy v2.11.9** listen port 80 & 443, auto-SSL Let's Encrypt terbit sukses, auto-renew aktif.
+  - Backend: **systemd service** `consent-checkin.service` (auto-restart, survive reboot), berjalan dengan dedicated venv Python 3.12 (`/root/chipai-brain/projects/consent-checkin/venv`) di port `127.0.0.1:8085`.
+  - Tunnel temporary cloudflared dimatikan dan dibersihkan (sudah ada domain resmi).
+- **Status Link Resmi:**
+  - Client URL: `https://checkin.chiphoster.com/` (HTTPS aman, kamera depan + geolocation aktif tanpa blokir browser)
+  - Admin Dashboard: `https://checkin.chiphoster.com/admin`
+  - Token Admin: tetap aktif di `data/.admin_token`
+- **Verifikasi:**
+  - `curl -I https://checkin.chiphoster.com/` → `200 OK`
+  - Browser harness: `https://checkin.chiphoster.com/` terdeteksi `isSecureContext: true`, `hasGUM: true`, flow submit & admin verify sukses 100%.
+  - Database & foto uji dibersihkan (status: 0 records, bersih siap pakai).
+- **Backup Config:** salinan `/etc/caddy/Caddyfile` dan `/etc/systemd/system/consent-checkin.service` disimpan di `projects/consent-checkin/deploy/`.

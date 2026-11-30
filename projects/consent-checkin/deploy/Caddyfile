@@ -1,0 +1,24 @@
+{
+	email admin@chiphoster.com
+	auto_https disable_redirects
+}
+
+checkin.chiphoster.com {
+	encode zstd gzip
+
+	reverse_proxy 127.0.0.1:8085 {
+		header_up Host {host}
+		header_up X-Real-IP {remote_host}
+	}
+
+	header {
+		-Server
+		-X-Powered-By
+		X-Content-Type-Options nosniff
+		X-Frame-Options SAMEORIGIN
+	}
+}
+
+http:// {
+	respond "Not Found" 404
+}
