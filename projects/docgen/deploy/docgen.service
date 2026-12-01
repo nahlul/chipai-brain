@@ -1,0 +1,17 @@
+[Unit]
+Description=DocForge Document Generator (FastAPI)
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/chipai-brain/projects/docgen
+Environment=VERIFY_BASE=https://docgen.chiphoster.com
+ExecStart=/root/chipai-brain/projects/docgen/venv/bin/python -m uvicorn app:app --host 127.0.0.1 --port 8090
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

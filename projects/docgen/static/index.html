@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DocForge — Generator Dokumen Resmi</title>
+<link rel="stylesheet" href="/static/style.css?v=1796135485">
+<style>
+  body{padding:0}
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:16px 24px;border-bottom:1px solid var(--border);max-width:1180px;margin:0 auto}
+  .nav .r{display:flex;gap:8px;align-items:center}
+  .hero{max-width:1180px;margin:0 auto;padding:64px 24px 40px;display:grid;
+    grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+  @media(max-width:980px){.hero{grid-template-columns:1fr;gap:34px}.mock{display:none}}
+  .mock{position:relative;height:340px}
+  .paper{position:absolute;top:0;right:26px;width:270px;height:340px;background:#fff;
+    border-radius:5px;box-shadow:0 18px 46px rgba(0,0,0,.45);padding:20px 18px;transform:rotate(2deg)}
+  .paper .pk{display:flex;align-items:center;gap:8px;border-bottom:1.6px solid #14315c;padding-bottom:9px}
+  .paper .pk .lg{width:20px;height:20px;border:1.4px solid #14315c;border-radius:3px}
+  .paper .pk .tl{flex:1}
+  .paper .pk .tl i{display:block;height:5px;background:#14315c;border-radius:1px}
+  .paper .pk .tl i:first-child{width:70%;margin-bottom:4px}
+  .paper .pk .tl i:last-child{width:46%;background:#b8c4d4;height:3px}
+  .paper .tt{width:56%;height:7px;background:#14315c;margin:16px auto 4px;border-radius:1px}
+  .paper .tn{width:34%;height:3px;background:#c3cdd9;margin:0 auto 16px}
+  .paper .ln{height:3px;background:#dbe3ec;border-radius:1px;margin-bottom:7px}
+  .paper .ln.s{width:64%}
+  .paper .ln.m{width:84%}
+  .paper .pf{position:absolute;left:18px;right:18px;bottom:16px;display:flex;gap:9px;
+    align-items:center;border-top:1px solid #e2e8f0;padding-top:9px}
+  .paper .pf .qr{width:26px;height:26px;background:
+    linear-gradient(90deg,#14315c 25%,transparent 25% 50%,#14315c 50% 62%,transparent 62%),
+    linear-gradient(#14315c 25%,transparent 25% 50%,#14315c 50% 75%,transparent 75%);
+    background-size:7px 7px;border:1px solid #14315c}
+  .paper .pf .pl{flex:1}
+  .paper .pf .pl i{display:block;height:3px;background:#c3cdd9;border-radius:1px;margin-bottom:3px}
+  .paper .pf .pl i:first-child{width:70%;background:#7d8ea3}
+  .paper .pf .pl i:last-child{width:48%}
+  .idmini{position:absolute;left:-8px;bottom:20px;width:170px;height:111px;border-radius:8px;
+    background:#14315c;box-shadow:0 14px 34px rgba(0,0,0,.5);padding:12px;transform:rotate(-4deg);
+    display:flex;flex-direction:column}
+  .idmini .it{height:4px;width:64%;background:rgba(255,255,255,.85);border-radius:1px;margin-bottom:4px}
+  .idmini .it2{height:3px;width:40%;background:rgba(255,255,255,.4);border-radius:1px}
+  .idmini .ib{margin-top:auto;display:flex;gap:9px;align-items:flex-end}
+  .idmini .ib .ph{width:34px;height:42px;background:rgba(255,255,255,.16);border-radius:3px}
+  .idmini .ib .cols{flex:1}
+  .idmini .ib .cols i{display:block;height:3px;background:rgba(255,255,255,.55);border-radius:1px;margin-bottom:4px}
+  .idmini .ib .cols i:last-child{width:60%;background:rgba(255,255,255,.3)}
+  .idmini .ib .qm{width:22px;height:22px;background:rgba(255,255,255,.92);border-radius:2px}
+  .hero .eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#7DA9DE}
+  .hero h1{font-size:clamp(30px,4.6vw,48px);line-height:1.1;letter-spacing:-.03em;font-weight:700;margin:14px 0 16px;max-width:19ch}
+  .hero h1 em{font-style:normal;color:#7DA9DE}
+  .hero p{font-size:15.5px;color:#A7B4C2;max-width:58ch;line-height:1.68}
+  .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+  .cta a{padding:11px 20px;border-radius:9px;font-weight:650;font-size:14px;text-decoration:none;display:inline-block}
+  .cta a.p{background:var(--accent);color:#fff}
+  .cta a.g{background:transparent;color:var(--text);border:1px solid var(--border-strong)}
+  .cta a:hover{text-decoration:none;filter:brightness(1.08)}
+  .stats{display:flex;gap:34px;margin-top:40px;padding-top:26px;border-top:1px solid var(--border);flex-wrap:wrap}
+  .stats div .v{font-size:22px;font-weight:700;letter-spacing:-.02em}
+  .stats div .k{font-size:12px;color:var(--muted);margin-top:2px}
+  .grid{max-width:1180px;margin:0 auto;padding:8px 24px 72px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .feat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px}
+  .feat .ic{width:36px;height:36px;border-radius:9px;background:var(--accent-soft);
+    display:grid;place-items:center;color:#93C5FD;font-weight:700;font-size:13px;margin-bottom:14px}
+  .feat h3{font-size:15.5px;font-weight:650;margin-bottom:6px;letter-spacing:-.01em}
+  .feat p{font-size:13px;color:var(--muted);line-height:1.6}
+  .feat ul{list-style:none;margin-top:12px;font-size:12.5px;color:var(--muted)}
+  .feat ul li{padding:3px 0 3px 16px;position:relative}
+  .feat ul li::before{content:"·";position:absolute;left:4px;color:#7DA9DE;font-weight:700}
+  .how{max-width:1180px;margin:0 auto;padding:0 24px 64px}
+  .how h2{font-size:22px;font-weight:650;letter-spacing:-.02em;margin-bottom:18px}
+  .how .row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  @media(max-width:900px){.how .row{grid-template-columns:1fr 1fr}}
+  .how .step{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+  .how .step .n{font-family:ui-monospace,monospace;font-size:11px;color:#7DA9DE;font-weight:700}
+  .how .step h4{font-size:14px;font-weight:600;margin:6px 0 5px}
+  .how .step p{font-size:12.5px;color:var(--muted)}
+  footer{border-top:1px solid var(--border);padding:20px 24px;text-align:center;font-size:12px;color:var(--faint)}
+</style>
+</head>
+<body>
+<div class="nav">
+  <div class="brand">
+    <div class="mark">DF</div>
+    <div>
+      <div style="font-size:14px;font-weight:650;letter-spacing:-.01em">DocForge</div>
+      <div style="font-size:11px;color:var(--faint)">Generator Dokumen Resmi</div>
+    </div>
+  </div>
+  <div class="r">
+    <a href="/verify" style="font-size:13px;padding:8px 12px">Cek Dokumen</a>
+    <a href="/app" class="btn-primary" style="padding:9px 16px;border-radius:8px;color:#fff;text-decoration:none;font-size:13px;font-weight:650">Buka Studio</a>
+  </div>
+</div>
+
+<section class="hero">
+  <div class="hero-copy">
+  <div class="eyebrow">8 jenis dokumen · PDF + QR verifikasi</div>
+  <h1>Satu platform untuk semua <em>dokumen resmi</em> Anda.</h1>
+  <p>Buat surat akademik, transkrip, sertifikat, ID card, invoice, kuitansi, dan surat penawaran
+     dalam satu studio. Setiap dokumen mendapat nomor serial unik, hash SHA-256, dan QR code
+     yang dapat dipindai siapa pun untuk memverifikasi keasliannya.</p>
+  <div class="cta">
+    <a class="p" href="/app">Mulai Buat Dokumen</a>
+    <a class="g" href="/admin">Dashboard &amp; Arsip</a>
+  </div>
+  <div class="stats">
+    <div><div class="v">8</div><div class="k">Template dokumen</div></div>
+    <div><div class="v">A4 · CR80</div><div class="k">Ukuran cetak presisi</div></div>
+    <div><div class="v">QR</div><div class="k">Verifikasi publik</div></div>
+    <div><div class="v">ZIP</div><div class="k">Generate massal via CSV</div></div>
+  </div>
+  </div>
+
+  <div class="mock" aria-hidden="true">
+    <div class="paper">
+      <div class="pk"><span class="lg"></span><span class="tl"><i></i><i></i></span></div>
+      <div class="tt"></div>
+      <div class="tn"></div>
+      <div class="ln"></div><div class="ln m"></div><div class="ln s"></div>
+      <div class="ln"></div><div class="ln m"></div><div class="ln s"></div>
+      <div class="pf"><span class="qr"></span><span class="pl"><i></i><i></i></span></div>
+    </div>
+    <div class="idmini">
+      <div class="it"></div><div class="it2"></div>
+      <div class="ib">
+        <span class="ph"></span>
+        <span class="cols"><i></i><i></i><i></i></span>
+        <span class="qm"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="grid">
+  <div class="feat">
+    <div class="ic">AK</div>
+    <h3>Dokumen Akademik</h3>
+    <p>Format surat resmi kampus lengkap dengan kop institusi dan blok tanda tangan.</p>
+    <ul>
+      <li>Surat Keterangan Aktif Kuliah</li>
+      <li>Transkrip Nilai (IPK otomatis)</li>
+      <li>Kuitansi UKT/SPP (terbilang)</li>
+    </ul>
+  </div>
+  <div class="feat">
+    <div class="ic">SR</div>
+    <h3>Sertifikat &amp; ID Card</h3>
+    <p>Desain cetak profesional: landscape A4 untuk sertifikat, CR80 untuk kartu.</p>
+    <ul>
+      <li>Sertifikat kegiatan &amp; pelatihan</li>
+      <li>Kartu identitas CR80 + foto</li>
+      <li>Nomor sertifikat &amp; QR</li>
+    </ul>
+  </div>
+  <div class="feat">
+    <div class="ic">BS</div>
+    <h3>Dokumen Bisnis</h3>
+    <p>Kalkulasi otomatis subtotal, diskon, PPN, dan jumlah terbilang.</p>
+    <ul>
+      <li>Invoice / faktur tagihan</li>
+      <li>Kuitansi pembayaran resmi</li>
+      <li>Surat penawaran harga</li>
+    </ul>
+  </div>
+</section>
+
+<section class="how">
+  <h2>Alur kerja</h2>
+  <div class="row">
+    <div class="step"><div class="n">01</div><h4>Pilih template</h4><p>Tentukan jenis dokumen dari 8 template yang tersedia.</p></div>
+    <div class="step"><div class="n">02</div><h4>Isi data</h4><p>Pratinjau A4 diperbarui langsung saat Anda mengetik.</p></div>
+    <div class="step"><div class="n">03</div><h4>Generate PDF</h4><p>Dokumen tersimpan dengan serial unik &amp; hash SHA-256.</p></div>
+    <div class="step"><div class="n">04</div><h4>Verifikasi</h4><p>Pindai QR untuk memeriksa keaslian di halaman publik.</p></div>
+  </div>
+</section>
+
+<footer>DocForge · dokumen resmi dengan jejak verifikasi · <a href="/admin">Dashboard</a></footer>
+</body>
+</html>

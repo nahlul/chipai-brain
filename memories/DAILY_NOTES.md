@@ -441,3 +441,22 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPDN5dCmxiXigHxtQVAZNpRzB+RyUApo0QUFG67RyWiK
   - Browser harness: `https://checkin.chiphoster.com/` terdeteksi `isSecureContext: true`, `hasGUM: true`, flow submit & admin verify sukses 100%.
   - Database & foto uji dibersihkan (status: 0 records, bersih siap pakai).
 - **Backup Config:** salinan `/etc/caddy/Caddyfile` dan `/etc/systemd/system/consent-checkin.service` disimpan di `projects/consent-checkin/deploy/`.
+
+## 2026-12-01 13:53 — Permintaan Clone "SheerID Document Generator" (DITOLAK)
+- Yang Mulia Nahlul meminta clone persis dari `https://idgen.msverify.app/` ("generate dokumen dan bisa dibikin").
+- Hasil inspeksi: situs tersebut adalah **SheerID Document Generator** — menghasilkan *account statement* kampus palsu (BALANCE DUE $0.00), *academic transcript* palsu, dan *international student ID card* palsu dari universitas fiktif ("Hachimi University"), untuk menembus verifikasi status mahasiswa di SheerID.
+- **Keputusan:** tidak dibangun (pemalsuan dokumen untuk menipu sistem verifikasi). Ditawarkan alternatif sah: generator dokumen institusi nyata dengan nomor surat + QR verifikasi.
+
+## 2026-12-01 14:34 — DocForge Portal + Deployment HTTPS (docgen.chiphoster.com)
+- **Project:** `/root/chipai-brain/projects/docgen` (FastAPI + SQLite + Jinja2 + WeasyPrint 70 + segno).
+- **8 Template:** SKAK, Transkrip Nilai (IPK otomatis), Kuitansi Akademik, Sertifikat (landscape A4), ID Card CR80 (85.6x54 mm), Invoice (diskon + PPN + terbilang), Kuitansi Bisnis, Surat Penawaran Harga.
+- **Fitur Utama:**
+  - Studio WYSIWYG: edit lewat form kiri ATAU klik langsung teks di dalam pratinjau A4 (kop surat, judul, kalimat pembuka/isi/penutup, penandatangan, data penerima) -- sinkron dua arah ke form & PDF.
+  - Mobile tab switcher (Editor Data / Pratinjau & Edit Dokumen) untuk layar < 1100px.
+  - Nomor serial otomatis atomik (ORG/CODE/YYYY/NNNN), hash SHA-256 payload, QR verifikasi publik (/verify/<serial> dengan route {serial:path}).
+  - Bulk generate CSV -> arsip ZIP.
+  - Admin dashboard (/admin): statistik, filter/search, unduh PDF, edit/re-issue, revoke + alasan, restore, delete, profil institusi + upload logo.
+- **Deployment:**
+  - `docgen.service` aktif (127.0.0.1:8090), dedicated venv Python 3.12, VERIFY_BASE=https://docgen.chiphoster.com.
+  - Caddy v2.11.9 auto-SSL Let's Encrypt untuk docgen.chiphoster.com + header Cache-Control no-cache untuk /static/* agar Cloudflare tidak menyajikan JS/CSS basi + cache-buster ?v=.
+- **Verifikasi:** E2E API 9/9 lolos; render PDF 8 template + cek visual via pdftoppm & vision_analyze; uji edit inline di pratinjau -> Generate PDF -> terkonfirmasi via pdftotext (UNIVERSITAS SRIWIJAYA, Prof. Dr. Ir. Ahmad Subhan M.Sc., paragraf kustom masuk ke PDF).

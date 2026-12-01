@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verifikasi Dokumen — DocForge</title>
+<link rel="stylesheet" href="/static/style.css?v=1796135485">
+<style>
+  body{padding:24px 16px 60px}
+  .wrap{max-width:620px;margin:0 auto}
+  .topnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+  .card{padding:24px}
+  .seal{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;
+    font-size:26px;margin:0 auto 14px;font-weight:700}
+  .seal.ok{background:var(--ok-soft);border:1.5px solid rgba(22,163,74,.5);color:#7EE2A8}
+  .seal.bad{background:var(--danger-soft);border:1.5px solid rgba(220,38,38,.5);color:#FCA5A5}
+  h1{font-size:19px;font-weight:650;text-align:center;letter-spacing:-.01em;margin-bottom:5px}
+  .sub{text-align:center;font-size:13px;color:var(--muted);margin-bottom:22px}
+  .row{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13.2px}
+  .row:last-child{border-bottom:none}
+  .row .k{color:var(--muted);flex:0 0 auto}
+  .row .v{text-align:right;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.4px}
+  .note{margin-top:18px;font-size:11.8px;color:var(--faint);line-height:1.6;text-align:center}
+  .search{margin-top:20px;display:flex;gap:8px}
+  .search input{flex:1}
+  .badge-lg{display:inline-block;padding:4px 11px;border-radius:6px;font-size:11.5px;font-weight:700;
+    letter-spacing:.06em;text-transform:uppercase}
+  .badge-lg.ok{background:var(--ok-soft);color:#7EE2A8;border:1px solid rgba(22,163,74,.4)}
+  .badge-lg.bad{background:var(--danger-soft);color:#FCA5A5;border:1px solid rgba(220,38,38,.4)}
+  .chain{margin-top:16px;padding:12px 14px;background:var(--surface-2);border:1px solid var(--border);
+    border-radius:8px;font-size:11.5px;color:var(--muted);font-family:ui-monospace,monospace;
+    word-break:break-all;line-height:1.65}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topnav">
+    <div class="brand">
+      <div class="mark">DF</div>
+      <div>
+        <div style="font-size:13.5px;font-weight:650">DocForge</div>
+        <div style="font-size:11px;color:var(--faint)">Verifikasi Keaslian Dokumen</div>
+      </div>
+    </div>
+    <a href="/" style="font-size:12.5px">Beranda</a>
+  </div>
+
+  <div class="card" id="result">
+    <div class="seal ok" id="seal">…</div>
+    <h1 id="title">Memeriksa dokumen…</h1>
+    <div class="sub" id="subtitle">Mohon tunggu sebentar</div>
+    <div id="rows"></div>
+    <div class="note" id="note"></div>
+  </div>
+
+  <div class="search">
+    <input type="text" id="serial-input" placeholder="Masukkan nomor dokumen, contoh: UND-FST/SKAK/2026/0001">
+    <button class="btn-primary" id="btn-check">Cek</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const SERIAL = "__SERIAL__";
+  const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+  function fmtDate(iso) {
+    try {
+      return new Date(iso).toLocaleString("id-ID", { hour12:false, day:"2-digit", month:"long",
+        year:"numeric", hour:"2-digit", minute:"2-digit" });
+    } catch { return iso; }
+  }
+
+  function renderNotFound(serial) {
+    $("seal").className = "seal bad";
+    $("seal").textContent = "?";
+    $("title").textContent = "Dokumen tidak ditemukan";
+    $("subtitle").textContent = "Nomor tidak terdaftar dalam basis data penerbit";
+    $("rows").innerHTML = `<div class="row"><span class="k">Nomor dicari</span>
+      <span class="v">${esc(serial || "—")}</span></div>`;
+    $("note").textContent = "Pastikan nomor diketik lengkap termasuk tahun dan urutan empat digit. " +
+      "Jika dokumen asli namun tidak terdaftar, hubungi institusi penerbit.";
+  }
+
+  function renderDoc(d) {
+    const valid = d.valid;
+    $("seal").className = "seal " + (valid ? "ok" : "bad");
+    $("seal").textContent = valid ? "✓" : "!";
+    $("title").textContent = valid ? "Dokumen Terverifikasi" : "Dokumen Dicabut";
+    $("subtitle").innerHTML = `<span class="badge-lg ${valid ? "ok" : "bad"}">${esc(d.status_label)}</span>`;
+
+    const rows = [
+      ["Jenis Dokumen", d.document_type],
+      ["Nomor Dokumen", d.serial_number],
+      ["Diterbitkan Oleh", d.issuer],
+      ["Nama Penerima", d.recipient_name],
+      ["Identitas", d.recipient_id || "—"],
+      ["Tanggal Terbit", fmtDate(d.issued_at)],
+      ["Kategori", d.category],
+    ];
+    if (!valid && d.revoked_reason) rows.push(["Alasan Pencabutan", d.revoked_reason]);
+
+    $("rows").innerHTML = rows.map(([k, v]) =>
+      `<div class="row"><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span></div>`).join("") +
+      `<div class="chain">Fingerprint SHA-256 payload:<br>${esc(d.payload_hash)}</div>`;
+
+    $("note").textContent = valid
+      ? "Dokumen ini terdaftar dan sah pada saat verifikasi dilakukan. Data di atas adalah ringkasan metadata, bukan salinan isi dokumen."
+      : "Dokumen ini pernah diterbitkan namun telah dicabut oleh pihak berwenang. Jangan gunakan dokumen ini sebagai bukti sah.";
+  }
+
+  async function check(serial) {
+    if (!serial) return;
+    try {
+      const r = await fetch("/api/verify/" + encodeURIComponent(serial));
+      const j = await r.json();
+      if (j.status === "success") renderDoc(j);
+      else renderNotFound(serial);
+    } catch {
+      renderNotFound(serial);
+    }
+  }
+
+  $("btn-check").addEventListener("click", () => {
+    const s = $("serial-input").value.trim();
+    if (s) { history.pushState({}, "", "/verify/" + encodeURIComponent(s)); check(s); }
+  });
+  $("serial-input").addEventListener("keydown", (e) => { if (e.key === "Enter") $("btn-check").click(); });
+
+  if (SERIAL && SERIAL !== "__SERIAL__") {
+    $("serial-input").value = SERIAL;
+    check(SERIAL);
+  } else {
+    $("seal").className = "seal ok";
+    $("seal").textContent = "i";
+    $("title").textContent = "Cek Keaslian Dokumen";
+    $("subtitle").textContent = "Masukkan nomor dokumen pada kolom di bawah";
+    $("rows").innerHTML = "";
+    $("note").textContent = "Nomor dokumen tercantum pada bagian bawah setiap dokumen, " +
+      "dan dapat dipindai melalui QR code.";
+  }
+})();
+</script>
+</body>
+</html>
