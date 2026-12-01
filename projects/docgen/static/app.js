@@ -241,8 +241,8 @@
     const sc = SCHEMAS[docType];
     const out = sc.sections.slice();
     const prose = PROSE_FIELDS[docType];
-    if (prose) out.push({ title: "Teks & Judul (opsional)", cols: 2, fields: prose });
-    out.push(kopSection(sc.cat));
+    if (prose) out.push({ title: "Teks & Judul (opsional)", cols: 2, fields: prose, collapsed: true });
+    out.push({ ...kopSection(sc.cat), collapsed: true });
     return out;
   }
 
@@ -389,7 +389,9 @@
 
     let html = "";
     allSections(state.docType).forEach((sec, si) => {
-      html += `<div class="sect"><h3>${esc(sec.title)}</h3>`;
+      html += sec.collapsed
+        ? `<details class="sect"><summary style="cursor:pointer;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:4px">${esc(sec.title)}</summary><div style="margin-top:12px">`
+        : `<div class="sect"><h3>${esc(sec.title)}</h3>`;
       if (sec.fields) {
         const cls = sec.cols === 3 ? "grid3" : sec.cols === 2 ? "grid2" : "";
         html += `<div class="${cls}">`;
@@ -416,7 +418,7 @@
       if (sec.repeater) {
         html += `<div data-rep="${sec.repeater}"></div>`;
       }
-      html += `</div>`;
+      html += sec.collapsed ? `</div></details>` : `</div>`;
     });
 
     $("form").innerHTML = html;

@@ -130,106 +130,111 @@ def today_long() -> str:
 # ---------------------------------------------------------------- CSS
 
 SHARED_CSS = """
-@page { size: A4; margin: 17mm 16mm 14mm 16mm; }
+@page { size: A4; margin: 11mm; }
 * { box-sizing: border-box; }
-body { font-family: "Liberation Serif", "DejaVu Serif", serif; color: #10161f; font-size: 11pt; line-height: 1.55; margin: 0; }
-.kop { width: 100%; border-bottom: 2.5pt solid #14315c; padding-bottom: 8pt; margin-bottom: 14pt; }
+body { font-family: "Segoe UI", "Liberation Sans", Arial, sans-serif; color: #212529;
+  font-size: 12pt; line-height: 1.6; margin: 0; }
+
+/* ---------- kop surat: polos, tanpa garis tebal ---------- */
+.kop { width: 100%; margin-bottom: 12pt; border-bottom: .6pt solid #dee2e6; padding-bottom: 7pt; }
 .kop td { vertical-align: middle; }
-.kop-logo { width: 62pt; }
-.kop-logo img { width: 58pt; height: 58pt; object-fit: contain; }
-.kop-logo .ph { width: 56pt; height: 56pt; border: 1pt solid #14315c; border-radius: 4pt;
-  text-align: center; font-family: "DejaVu Sans", sans-serif; font-size: 7pt; color: #14315c; padding-top: 20pt; }
-.kop-text { text-align: center; }
-.kop-text .org { font-family: "Liberation Serif", serif; font-size: 17pt; font-weight: bold; letter-spacing: .6pt; color: #14315c; }
-.kop-text .unit { font-family: "DejaVu Sans", sans-serif; font-size: 8.5pt; letter-spacing: 1.4pt; text-transform: uppercase; color: #33475f; margin-top: 2pt; }
-.kop-text .addr { font-family: "DejaVu Sans", sans-serif; font-size: 7.2pt; color: #55677d; margin-top: 3pt; }
-.doc-title { text-align: center; font-size: 13.5pt; font-weight: bold; letter-spacing: 1.6pt; text-transform: uppercase;
-  text-decoration: underline; text-underline-offset: 5pt; margin: 4pt 0 2pt; }
-.doc-number { text-align: center; font-family: "DejaVu Sans", sans-serif; font-size: 8.5pt; color: #33475f; margin-bottom: 16pt; }
-p { margin: 0 0 8pt; text-align: justify; }
-table.data { width: 100%; border-collapse: collapse; font-size: 10pt; margin: 6pt 0 12pt; }
-table.data th { background: #eef2f7; border: .7pt solid #b8c4d4; padding: 5pt 7pt; text-align: left;
-  font-family: "DejaVu Sans", sans-serif; font-size: 8.3pt; letter-spacing: .4pt; text-transform: uppercase; color: #14315c; }
-table.data td { border: .7pt solid #cdd6e2; padding: 5pt 7pt; vertical-align: top; }
-table.data tr:nth-child(even) td { background: #f8fafc; }
-table.meta { border-collapse: collapse; font-size: 10.5pt; margin: 0 0 12pt; }
-table.meta td { padding: 2.6pt 0; vertical-align: top; }
-table.meta td.k { width: 130pt; color: #55677d; font-family: "DejaVu Sans", sans-serif; font-size: 8.6pt; padding-top: 4pt; }
-table.meta td.s { width: 10pt; }
-.sign { width: 100%; margin-top: 26pt; }
+.kop-logo { width: 52pt; }
+.kop-logo img { width: 44pt; height: 44pt; object-fit: contain; }
+.kop-logo .ph { font-size: 7.5pt; color: #adb5bd; }
+.kop-text .org { font-size: 19.5pt; font-weight: 400; color: #50212F; line-height: 1.2; }
+.kop-text .unit { font-size: 10pt; color: #495057; margin-top: 1pt; }
+.kop-text .addr { font-size: 8.8pt; color: #6c757d; margin-top: 2pt; line-height: 1.45; }
+
+.doc-title { font-size: 12pt; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .02em; text-align: center; margin: 14pt 0 2pt; }
+.doc-number { text-align: center; font-size: 9.5pt; color: #6c757d; margin-bottom: 13pt; }
+
+p { margin: 0 0 8pt; }
+
+/* ---------- tabel data: border abu tipis, header bold ---------- */
+table.data { width: 100%; border-collapse: collapse; font-size: 11pt; margin: 6pt 0 12pt; }
+table.data th { border: .75pt solid #adb5bd; padding: 4pt 6pt; text-align: left; font-weight: 700; }
+table.data td { border: .75pt solid #ced4da; padding: 4pt 6pt; vertical-align: top; }
+table.data tfoot td { font-weight: 700; }
+
+/* ---------- biodata: label bold ---------- */
+table.meta { border-collapse: collapse; font-size: 12pt; margin: 0 0 12pt; }
+table.meta td { padding: 1.6pt 0; vertical-align: top; }
+table.meta td.k { width: 126pt; font-weight: 700; }
+table.meta td.s { width: 8pt; }
+
+/* ---------- tanda tangan ---------- */
+.sign { width: 100%; margin-top: 28pt; }
 .sign td { vertical-align: top; }
-.sign .box { width: 210pt; text-align: center; font-size: 10.5pt; }
-.sign .space { height: 52pt; }
-.sign .name { font-weight: bold; text-decoration: underline; }
-.sign .role { font-size: 9pt; color: #33475f; }
-.verify { margin-top: 18pt; border-top: .7pt solid #cdd6e2; padding-top: 7pt; font-family: "DejaVu Sans", sans-serif; }
+.sign .box { width: 200pt; text-align: center; font-size: 11pt; }
+.sign .space { height: 46pt; }
+.sign .name { font-weight: 700; text-decoration: underline; }
+.sign .role { font-size: 9.5pt; color: #495057; }
+
+/* ---------- footer verifikasi: satu baris kecil, tanpa badge ---------- */
+.verify { margin-top: 16pt; border-top: .6pt solid #dee2e6; padding-top: 6pt; }
 .verify td { vertical-align: middle; }
-.verify .qr { width: 62pt; }
-.verify .qr img { width: 56pt; height: 56pt; }
-.verify .txt { font-size: 6.9pt; color: #55677d; line-height: 1.5; }
-.verify .txt b { color: #14315c; font-size: 7.6pt; letter-spacing: .3pt; }
-.badge-valid { display: inline-block; border: .8pt solid #1d7a4c; color: #1d7a4c; border-radius: 2pt;
-  padding: 1pt 5pt; font-family: "DejaVu Sans", sans-serif; font-size: 7pt; letter-spacing: .5pt; }
+.verify .qr { width: 44pt; }
+.verify .qr img { width: 38pt; height: 38pt; }
+.verify .txt { font-size: 7pt; color: #868e96; line-height: 1.5; padding-left: 6pt; }
+.verify .txt b { color: #495057; font-weight: 700; }
+.badge-valid { font-weight: 700; }
 """
 
 CERT_CSS = """
 @page { size: A4 landscape; margin: 0; }
 * { box-sizing: border-box; }
-body { margin: 0; font-family: "Liberation Serif", serif; color: #10161f; }
-.page { width: 297mm; height: 210mm; padding: 12mm; }
-.frame { width: 100%; height: 100%; border: 3pt solid #14315c; padding: 4mm; position: relative; }
-.frame-inner { width: 100%; height: 100%; border: .8pt solid #b08d3f; padding: 12mm 16mm; text-align: center; position: relative; }
-.cert-org { font-family: "DejaVu Sans", sans-serif; font-size: 9.5pt; letter-spacing: 3.5pt; text-transform: uppercase; color: #33475f; }
-.cert-title { font-size: 40pt; letter-spacing: 10pt; text-transform: uppercase; color: #14315c; margin: 6mm 0 1mm; }
-.cert-sub { font-family: "DejaVu Sans", sans-serif; font-size: 9pt; letter-spacing: 2pt; color: #b08d3f; text-transform: uppercase; }
-.rule { width: 46mm; height: 1.6pt; background: #b08d3f; margin: 5mm auto; }
-.cert-given { font-family: "DejaVu Sans", sans-serif; font-size: 9.5pt; color: #55677d; }
-.cert-name { font-size: 30pt; font-weight: bold; color: #10161f; margin: 3mm 0 1mm; letter-spacing: .8pt; }
-.name-line { width: 110mm; height: .8pt; background: #cdd6e2; margin: 0 auto 4mm; }
-.cert-body { font-size: 12pt; line-height: 1.7; max-width: 190mm; margin: 0 auto; color: #1f2a37; }
-.cert-body b { color: #14315c; }
-.cert-foot { position: absolute; left: 16mm; right: 16mm; bottom: 12mm; }
+body { margin: 0; font-family: "Times New Roman", "Liberation Serif", Times, serif; color: #212529; }
+.page { width: 297mm; height: 210mm; padding: 14mm; }
+.frame { width: 100%; height: 100%; border: 1pt solid #adb5bd; padding: 10mm 16mm; text-align: center;
+  position: relative; }
+.cert-org { font-size: 11pt; letter-spacing: .06em; text-transform: uppercase; color: #495057; }
+.cert-title { font-size: 30pt; font-weight: 400; letter-spacing: .22em; text-transform: uppercase;
+  color: #50212F; margin: 8mm 0 1mm; }
+.cert-sub { font-size: 10pt; letter-spacing: .12em; text-transform: uppercase; color: #6c757d; }
+.rule { width: 40mm; height: .75pt; background: #adb5bd; margin: 6mm auto; }
+.cert-given { font-size: 10.5pt; color: #6c757d; }
+.cert-name { font-size: 26pt; font-weight: 700; color: #212529; margin: 3mm 0 1mm; }
+.name-line { width: 110mm; height: .6pt; background: #dee2e6; margin: 0 auto 4mm; }
+.cert-body { font-size: 12pt; line-height: 1.7; max-width: 196mm; margin: 0 auto; }
+.cert-body b { font-weight: 700; }
+.cert-foot { position: absolute; left: 16mm; right: 16mm; bottom: 10mm; }
 .cert-foot table { width: 100%; }
 .cert-foot td { vertical-align: bottom; }
-.cert-sig { text-align: center; font-size: 10pt; width: 70mm; }
-.cert-sig .line { height: 40pt; }
-.cert-sig .nm { font-weight: bold; text-decoration: underline; }
-.cert-sig .rl { font-size: 8.5pt; color: #55677d; }
-.cert-qr { text-align: left; font-family: "DejaVu Sans", sans-serif; font-size: 6pt; color: #55677d;
-  width: 62mm; line-height: 1.5; }
-.cert-qr .u { word-break: break-all; color: #8a97a6; }
-.cert-qr img { width: 23mm; height: 23mm; margin-bottom: 1mm; }
-.cert-no { position: absolute; top: 8mm; right: 14mm; font-family: "DejaVu Sans", sans-serif; font-size: 7pt; color: #8a97a6; letter-spacing: .5pt; }
-.medal { width: 22mm; height: 22mm; margin: 0 auto 2mm; border: 1.4pt solid #b08d3f; border-radius: 50%;
-  line-height: 21mm; text-align: center; }
-.medal span { font-family: "DejaVu Sans", sans-serif; font-size: 7.2pt; font-weight: bold;
-  color: #b08d3f; letter-spacing: .8pt; }
+.cert-sig { text-align: center; font-size: 11pt; width: 74mm; }
+.cert-sig .line { height: 34pt; }
+.cert-sig .nm { font-weight: 700; text-decoration: underline; }
+.cert-sig .rl { font-size: 9pt; color: #6c757d; }
+.cert-qr { text-align: left; font-size: 7pt; color: #868e96; width: 62mm; line-height: 1.5; }
+.cert-qr .u { word-break: break-all; color: #adb5bd; }
+.cert-qr img { width: 20mm; height: 20mm; margin-bottom: 1.5mm; }
+.cert-no { position: absolute; top: 6mm; right: 12mm; font-size: 7pt; color: #adb5bd; }
+.medal { display: none; }
 """
 
 CARD_CSS = """
 @page { size: 85.6mm 54mm; margin: 0; }
 * { box-sizing: border-box; }
-body { margin: 0; font-family: "DejaVu Sans", sans-serif; color: #10161f; }
-.card { width: 85.6mm; height: 54mm; position: relative; overflow: hidden;
-  background: #ffffff; }
-.card-top { background: #14315c; color: #fff; padding: 2.6mm 3mm; }
-.card-top .org { font-size: 7.4pt; font-weight: bold; letter-spacing: .5pt; }
-.card-top .unit { font-size: 4.4pt; letter-spacing: .8pt; opacity: .85; margin-top: .4mm; }
-.card-body { padding: 2.6mm 3mm; }
-.card-photo { float: right; width: 14.4mm; height: 19.2mm; border: .4pt solid #b8c4d4; background: #eef2f7;
-  text-align: center; font-size: 4pt; color: #8a97a6; padding-top: 8mm; margin-left: 2.4mm; }
-.card-name { font-size: 8.4pt; font-weight: bold; color: #10161f; line-height: 1.25; }
-.card-role { font-size: 5.6pt; color: #55677d; margin-top: .6mm; }
+body { margin: 0; font-family: "Segoe UI", "Liberation Sans", Arial, sans-serif; color: #212529; }
+.card { width: 85.6mm; height: 54mm; position: relative; overflow: hidden; background: #ffffff; }
+.card-top { border-bottom: .6pt solid #dee2e6; padding: 2.6mm 3.4mm; }
+.card-top .org { font-size: 7.6pt; font-weight: 700; color: #50212F; }
+.card-top .unit { font-size: 4.6pt; color: #6c757d; margin-top: .4mm; }
+.card-body { padding: 2.6mm 3.4mm; }
+.card-photo { float: right; width: 14.4mm; height: 19.2mm; border: .4pt solid #ced4da; background: #f8f9fa;
+  text-align: center; font-size: 4pt; color: #adb5bd; padding-top: 8mm; margin-left: 2.4mm; }
+.card-name { font-size: 9pt; font-weight: 700; line-height: 1.25; }
+.card-role { font-size: 5.8pt; color: #6c757d; margin-top: .6mm; }
 .card-rows { margin-top: 1.8mm; }
 .card-rows table { border-collapse: collapse; }
-.card-rows td { font-size: 5.2pt; padding: .35mm 0; vertical-align: top; }
-.card-rows td.k { color: #8a97a6; width: 15mm; }
-.card-rows td.v { color: #1f2a37; font-weight: bold; }
-.card-foot { position: absolute; left: 3mm; right: 3mm; bottom: 2.2mm; }
+.card-rows td { font-size: 5.4pt; padding: .35mm 0; vertical-align: top; }
+.card-rows td.k { color: #868e96; width: 15mm; }
+.card-rows td.v { font-weight: 700; }
+.card-foot { position: absolute; left: 3.4mm; right: 3.4mm; bottom: 2.2mm; }
 .card-foot table { width: 100%; }
 .card-foot td { vertical-align: bottom; }
 .card-foot .q img { width: 9mm; height: 9mm; padding: 0.6mm 0.6mm 0 0; }
-.card-foot .no { font-size: 4.2pt; color: #5c6b7d; text-align: right; letter-spacing: .3pt; }
+.card-foot .no { font-size: 4.4pt; color: #868e96; text-align: right; }
 """
 
 ENV = Environment(loader=BaseLoader(), autoescape=True, trim_blocks=True, lstrip_blocks=True)
@@ -241,25 +246,22 @@ ENV.filters["drange"] = date_range
 
 KOP_TMPL = """
 <table class="kop"><tr>
-  <td class="kop-logo">{% if logo %}<img src="{{ logo }}" alt="logo">{% else %}<div class="ph">LOGO</div>{% endif %}</td>
-  <td class="kop-text">
+  {% if logo %}<td class="kop-logo"><img src="{{ logo }}" alt="logo"></td>{% endif %}
+  <td class="kop-text" style="{% if not logo %}text-align:left{% else %}text-align:center{% endif %}">
     <div class="org" data-bind="inst_name">{{ p.name }}</div>
     <div class="unit" data-bind="inst_unit">{{ p.unit }}</div>
     <div class="addr"><span data-bind="inst_address">{{ p.address }}</span><br><span data-bind="inst_contact">{{ p.contact }}</span></div>
   </td>
-  <td class="kop-logo"></td>
+  {% if logo %}<td class="kop-logo"></td>{% endif %}
 </tr></table>
 """
 
 VERIFY_TMPL = """
 <table class="verify"><tr>
   <td class="qr"><img src="{{ qr }}" alt="QR verifikasi"></td>
-  <td class="txt">
-    <b>DOKUMEN TERVERIFIKASI</b><br>
-    Nomor: {{ serial }} &nbsp;·&nbsp; SHA-256: {{ payload_hash[:16] }}…<br>
-    Pindai QR atau buka <b>{{ verify_url }}</b> untuk memeriksa keaslian dokumen ini.<br>
-    Status: <span class="badge-valid">{{ status }}</span> &nbsp; Diterbitkan: {{ issued_long }}
-  </td>
+  <td class="txt"><b>Dokumen terverifikasi</b> &middot; {{ serial }} &middot; SHA-256 {{ payload_hash[:16] }}&hellip;<br>
+    Pindai QR atau buka {{ verify_url }} &middot; Status: <span class="badge-valid">{{ status }}</span>
+    &middot; {{ issued_long }}</td>
 </tr></table>
 """
 
@@ -369,17 +371,17 @@ KUITANSI = """
 <div class="doc-number">Nomor: {{ serial }}</div>
 
 <table class="data" style="margin-bottom:0">
-  <tr><td style="width:24%;background:#eef2f7;font-weight:bold">Diterima dari</td><td data-bind="diterima_dari">{{ d.diterima_dari }}</td></tr>
-  <tr><td style="background:#eef2f7;font-weight:bold">Uang sejumlah</td><td><b>{{ d.jumlah|rupiah }}</b></td></tr>
-  <tr><td style="background:#eef2f7;font-weight:bold">Terbilang</td><td><i>{{ d.jumlah|terbilang }}</i></td></tr>
-  <tr><td style="background:#eef2f7;font-weight:bold">Untuk pembayaran</td><td data-bind="untuk">{{ d.untuk }}</td></tr>
-  {% if d.no_referensi %}<tr><td style="background:#eef2f7;font-weight:bold">No. Referensi</td><td data-bind="no_referensi">{{ d.no_referensi }}</td></tr>{% endif %}
-  <tr><td style="background:#eef2f7;font-weight:bold">Metode</td><td data-bind="metode">{{ d.metode }}</td></tr>
+  <tr><td style="width:24%;background:transparent;font-weight:bold">Diterima dari</td><td data-bind="diterima_dari">{{ d.diterima_dari }}</td></tr>
+  <tr><td style="background:transparent;font-weight:bold">Uang sejumlah</td><td><b>{{ d.jumlah|rupiah }}</b></td></tr>
+  <tr><td style="background:transparent;font-weight:bold">Terbilang</td><td><i>{{ d.jumlah|terbilang }}</i></td></tr>
+  <tr><td style="background:transparent;font-weight:bold">Untuk pembayaran</td><td data-bind="untuk">{{ d.untuk }}</td></tr>
+  {% if d.no_referensi %}<tr><td style="background:transparent;font-weight:bold">No. Referensi</td><td data-bind="no_referensi">{{ d.no_referensi }}</td></tr>{% endif %}
+  <tr><td style="background:transparent;font-weight:bold">Metode</td><td data-bind="metode">{{ d.metode }}</td></tr>
 </table>
 
 <table class="sign"><tr>
   <td class="box" style="text-align:left;width:auto">
-    {% if p.bank_info %}<div style="font-size:8pt;color:#55677d;max-width:230pt">{{ p.bank_info }}</div>{% endif %}
+    {% if p.bank_info %}<div style="font-size:8pt;color:#6c757d;max-width:230pt">{{ p.bank_info }}</div>{% endif %}
   </td>
   <td class="box">
     <span data-bind="kota">{{ d.kota }}</span>, {{ issued_long }}<br>
@@ -396,7 +398,6 @@ KUITANSI = """
 SERTIFIKAT = """
 <div class="page"><div class="frame"><div class="frame-inner">
   <div class="cert-no">No. {{ serial }}</div>
-  <div class="medal"><span>{{ p.code }}</span></div>
   <div class="cert-org" data-bind="inst_name">{{ p.name }}</div>
   <div class="cert-title">Sertifikat</div>
   <div class="cert-sub" data-bind="jenis">{{ d.jenis }}</div>
@@ -463,9 +464,9 @@ INVOICE = """
 
 <table style="width:100%;margin-bottom:10pt"><tr>
   <td style="width:50%;vertical-align:top;padding-right:14pt">
-    <div style="font-family:'DejaVu Sans',sans-serif;font-size:8pt;letter-spacing:.6pt;color:#8a97a6;text-transform:uppercase">Ditagihkan kepada</div>
+    <div style="font-family:'DejaVu Sans',sans-serif;font-size:8pt;letter-spacing:.6pt;color:#adb5bd;text-transform:uppercase">Ditagihkan kepada</div>
     <div style="font-size:11.5pt;font-weight:bold;margin-top:2pt" data-bind="klien">{{ d.klien }}</div>
-    <div style="font-size:9.5pt;color:#33475f" data-bind="alamat_klien">{{ d.alamat_klien }}</div>
+    <div style="font-size:9.5pt;color:#495057" data-bind="alamat_klien">{{ d.alamat_klien }}</div>
   </td>
   <td style="vertical-align:top">
     <table class="meta" style="margin:0">
@@ -498,18 +499,18 @@ INVOICE = """
 
 <table style="width:100%"><tr>
   <td style="width:52%;vertical-align:top;padding-right:18pt">
-    {% if p.bank_info %}<div style="font-size:9pt;color:#33475f;line-height:1.6"><b>Pembayaran:</b><br>{{ p.bank_info }}</div>{% endif %}
-    {% if d.catatan %}<div style="font-size:9pt;color:#55677d;margin-top:6pt">{{ d.catatan }}</div>{% endif %}
+    {% if p.bank_info %}<div style="font-size:9pt;color:#495057;line-height:1.6"><b>Pembayaran:</b><br>{{ p.bank_info }}</div>{% endif %}
+    {% if d.catatan %}<div style="font-size:9pt;color:#6c757d;margin-top:6pt">{{ d.catatan }}</div>{% endif %}
   </td>
   <td style="vertical-align:top">
     <table style="width:100%;font-size:10pt">
       <tr><td style="padding:3pt 0">Subtotal</td><td style="text-align:right;padding:3pt 0">{{ d.subtotal|rupiah }}</td></tr>
       {% if d.diskon_persen %}<tr><td style="padding:3pt 0">Diskon ({{ d.diskon_persen }}%)</td><td style="text-align:right;padding:3pt 0">- {{ d.diskon_nilai|rupiah }}</td></tr>{% endif %}
       {% if d.pajak_persen %}<tr><td style="padding:3pt 0">PPN ({{ d.pajak_persen }}%)</td><td style="text-align:right;padding:3pt 0">{{ d.pajak_nilai|rupiah }}</td></tr>{% endif %}
-      <tr><td style="padding:6pt 0;border-top:1.4pt solid #14315c;font-weight:bold">TOTAL</td>
-          <td style="text-align:right;padding:6pt 0;border-top:1.4pt solid #14315c;font-weight:bold;font-size:12pt">{{ d.total|rupiah }}</td></tr>
+      <tr><td style="padding:6pt 0;border-top:1.4pt solid #212529;font-weight:bold">TOTAL</td>
+          <td style="text-align:right;padding:6pt 0;border-top:1.4pt solid #212529;font-weight:bold;font-size:12pt">{{ d.total|rupiah }}</td></tr>
     </table>
-    <div style="font-size:8.5pt;color:#55677d;text-align:right;margin-top:2pt"><i>{{ d.total|terbilang }}</i></div>
+    <div style="font-size:8.5pt;color:#6c757d;text-align:right;margin-top:2pt"><i>{{ d.total|terbilang }}</i></div>
   </td>
 </tr></table>
 
@@ -558,7 +559,7 @@ sebagai berikut:{% endif %}</p>
 </table>
 
 <table style="width:100%"><tr>
-  <td style="width:54%;vertical-align:top;padding-right:18pt;font-size:9pt;color:#33475f;line-height:1.6">
+  <td style="width:54%;vertical-align:top;padding-right:18pt;font-size:9pt;color:#495057;line-height:1.6">
     <b>Syarat &amp; Ketentuan:</b><br>
     {{ d.syarat|replace('\n', '<br>')|safe }}
   </td>
@@ -566,10 +567,10 @@ sebagai berikut:{% endif %}</p>
     <table style="width:100%;font-size:10pt">
       <tr><td style="padding:3pt 0">Subtotal</td><td style="text-align:right">{{ d.subtotal|rupiah }}</td></tr>
       {% if d.pajak_persen %}<tr><td style="padding:3pt 0">PPN ({{ d.pajak_persen }}%)</td><td style="text-align:right">{{ d.pajak_nilai|rupiah }}</td></tr>{% endif %}
-      <tr><td style="padding:6pt 0;border-top:1.4pt solid #14315c;font-weight:bold">TOTAL</td>
-          <td style="text-align:right;padding:6pt 0;border-top:1.4pt solid #14315c;font-weight:bold;font-size:12pt">{{ d.total|rupiah }}</td></tr>
+      <tr><td style="padding:6pt 0;border-top:1.4pt solid #212529;font-weight:bold">TOTAL</td>
+          <td style="text-align:right;padding:6pt 0;border-top:1.4pt solid #212529;font-weight:bold;font-size:12pt">{{ d.total|rupiah }}</td></tr>
     </table>
-    <div style="font-size:8.5pt;color:#55677d;text-align:right"><i>{{ d.total|terbilang }}</i></div>
+    <div style="font-size:8.5pt;color:#6c757d;text-align:right"><i>{{ d.total|terbilang }}</i></div>
   </td>
 </tr></table>
 
@@ -658,8 +659,8 @@ def build_context(
 SCREEN_CSS = {
     "A4": """@media screen {
       html { background: #151b22; }
-      body { width: 210mm; min-height: 297mm; margin: 0 auto; background: #fff;
-             padding: 17mm 16mm 14mm 16mm; box-shadow: 0 0 0 1px #2a3441; }
+      body { width: 800px; min-height: 1125px; margin: 0 auto; background: #fff;
+             padding: 40px; box-shadow: 0 0 0 1px #2a3441; }
     }""",
     "CERT": """@media screen {
       html { background: #151b22; }
@@ -685,6 +686,8 @@ def render_html(doc_type: str, payload, profile, serial, payload_hash, verify_ba
     else:
         css = SHARED_CSS
     body = ENV.from_string(TMPL[doc_type]).render(**ctx)
+    if doc_type == "transkrip":
+        css += ' body { font-family: "Times New Roman", "Liberation Serif", Times, serif; }'
     css = css + SCREEN_CSS.get(CSS_MAP.get(doc_type, "A4"), SCREEN_CSS["A4"])
     title = DOC_META.get(doc_type, {}).get("label", "Dokumen")
     return f"""<!DOCTYPE html><html lang="id"><head><meta charset="utf-8">

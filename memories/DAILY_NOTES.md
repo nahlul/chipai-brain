@@ -460,3 +460,19 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPDN5dCmxiXigHxtQVAZNpRzB+RyUApo0QUFG67RyWiK
   - `docgen.service` aktif (127.0.0.1:8090), dedicated venv Python 3.12, VERIFY_BASE=https://docgen.chiphoster.com.
   - Caddy v2.11.9 auto-SSL Let's Encrypt untuk docgen.chiphoster.com + header Cache-Control no-cache untuk /static/* agar Cloudflare tidak menyajikan JS/CSS basi + cache-buster ?v=.
 - **Verifikasi:** E2E API 9/9 lolos; render PDF 8 template + cek visual via pdftoppm & vision_analyze; uji edit inline di pratinjau -> Generate PDF -> terkonfirmasi via pdftotext (UNIVERSITAS SRIWIJAYA, Prof. Dr. Ir. Ahmad Subhan M.Sc., paragraf kustom masuk ke PDF).
+
+## 2026-12-01 14:47 — DocForge: tipografi & kertas disamakan dengan idgen.msverify.app
+- **Hasil ukur web asli (computed style):** halaman dokumen 800 x 1125 px (rasio A4), padding 40px, background putih tanpa shadow.
+  - Statement / ID / enrollment: **Segoe UI**, base 16px, line-height 1.6.
+  - Transcript: **Times New Roman**, h1 24px, h2 20px, td 16px.
+  - Judul institusi: **26px weight 400 warna #50212F**; body #212529; label & th **bold 700**.
+  - Tabel: border abu tipis, tanpa header berwarna.
+- **Perubahan di DocForge:**
+  - `SHARED_CSS` ditulis ulang: A4 `@page margin 11mm`, body 12pt (16px) lh 1.6, font `"Segoe UI", "Liberation Sans", Arial`.
+  - Transkrip override ke `"Times New Roman", "Liberation Serif"`.
+  - Kop polos (garis 0.6pt #dee2e6), institusi 19.5pt w400 #50212F, placeholder LOGO dihapus bila tidak ada logo.
+  - `table.data`: th/td border .75pt abu, th bold, tanpa background; `table.meta td.k` bold 700.
+  - Footer verifikasi diringkas jadi 1 baris kecil (QR + serial + SHA + status), tanpa blok besar/badge dekoratif.
+  - Sertifikat: bingkai tunggal tipis, serif, medali emas dihapus. ID card: header tipis, bukan pita navy.
+  - Seksi "Teks & Judul" + "Kop Surat & Penandatangan" dilipat (`<details>`) agar form ringkas seperti web asli.
+- **Verifikasi objektif:** `pdfinfo` -> semua A4 (sertifikat landscape, ID card 85.6x54mm = 242.6x153.07pt); `pdffonts` -> Liberation-Sans / -Bold (letter & bisnis), Liberation-Serif / -Bold (transkrip & sertifikat) ter-embed; render 8/8 sukses.
