@@ -11,12 +11,15 @@ from datetime import datetime, timezone
 from typing import Optional, Dict, Any, List
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATA_DIR = os.path.join(BASE_DIR, "data")
+# Mode desktop: arahkan penyimpanan ke folder pengguna lewat env DOCFORGE_DATA_DIR
+DATA_DIR = os.environ.get("DOCFORGE_DATA_DIR") or os.path.join(BASE_DIR, "data")
 LOGOS_DIR = os.path.join(DATA_DIR, "logos")
 PHOTOS_DIR = os.path.join(DATA_DIR, "photos")
 PDFS_DIR = os.path.join(DATA_DIR, "pdfs")
 DB_PATH = os.path.join(DATA_DIR, "docgen.db")
 TOKEN_FILE = os.path.join(DATA_DIR, ".admin_token")
+if os.environ.get("DOCFORGE_TOKEN_FILE"):
+    TOKEN_FILE = os.environ["DOCFORGE_TOKEN_FILE"]
 
 for d in (DATA_DIR, LOGOS_DIR, PHOTOS_DIR, PDFS_DIR):
     os.makedirs(d, exist_ok=True)

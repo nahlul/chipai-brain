@@ -5,6 +5,7 @@ Setiap dokumen mendapat nomor serial unik + QR verifikasi publik.
 """
 
 import os
+import sys
 import io
 import csv
 import json
@@ -514,6 +515,58 @@ def api_verify(serial: str):
         "revoked_reason": doc["revoked_reason"],
         "payload_hash": doc["payload_hash"],
     }
+
+
+# ------------------------------------------------------------------ mode desktop
+
+DESKTOP_EXPORT_DIR = os.environ.get("DOCFORGE_EXPORT_DIR", "")
+DESKTOP_HOME = os.environ.get("DOCFORGE_HOME", "")
+
+
+@app.get("/api/desktop/info")
+def desktop_info():
+    return {
+        "desktop": bool(DESKTOP_EXPORT_DIR),
+        "home": DESKTOP_HOME,
+        "pdf_dir": db.PDFS_DIR,
+        "export_dir": DESKTOP_EXPORT_DIR,
+    }
+
+
+@app.post("/api/documents/{doc_id}/save")
+def save_document_to_folder(doc_id: str, _: bool = Depends(verify_admin)):
+    """Mode desktop: salin PDF ke folder ekspor pengguna."""
+    if not DESKTOP_EXPORT_DIR:
+        raise HTTPException(status_code=400, detail="Fitur ini hanya tersedia di aplikasi desktop.")
+    doc = db.get_document_by_id(doc_id)
+    if not doc:
+        raise HTTPException(status_code=404, detail="Dokumen tidak ditemukan.")
+    src = os.path.join(db.PDFS_DIR, os.path.basename(doc["pdf_filename"] or ""))
+    if not os.path.isfile(src):
+        raise HTTPException(status_code=404, detail="Berkas PDF belum dibuat.")
+    os.makedirs(DESKTOP_EXPORT_DIR, exist_ok=True)
+    safe_serial = doc["serial_number"].replace("/", "-")
+    dest = os.path.join(DESKTOP_EXPORT_DIR, f"{safe_serial}.pdf")
+    import shutil
+    shutil.copy2(src, dest)
+    return {"status": "success", "path": dest, "folder": DESKTOP_EXPORT_DIR}
+
+
+@app.post("/api/desktop/open-folder")
+def open_folder_endpoint(_: bool = Depends(verify_admin)):
+    if not DESKTOP_EXPORT_DIR:
+        raise HTTPException(status_code=400, detail="Hanya tersedia di aplikasi desktop.")
+    try:
+        import subprocess
+        if os.name == "nt":
+            os.startfile(DESKTOP_EXPORT_DIR)  # type: ignore[attr-defined]
+        elif sys.platform == "darwin":
+            subprocess.Popen(["open", DESKTOP_EXPORT_DIR])
+        else:
+            subprocess.Popen(["xdg-open", DESKTOP_EXPORT_DIR])
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Gagal membuka folder: {exc}")
+    return {"status": "success", "folder": DESKTOP_EXPORT_DIR}
 
 
 @app.get("/verify", response_class=HTMLResponse)
