@@ -476,3 +476,15 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPDN5dCmxiXigHxtQVAZNpRzB+RyUApo0QUFG67RyWiK
   - Sertifikat: bingkai tunggal tipis, serif, medali emas dihapus. ID card: header tipis, bukan pita navy.
   - Seksi "Teks & Judul" + "Kop Surat & Penandatangan" dilipat (`<details>`) agar form ringkas seperti web asli.
 - **Verifikasi objektif:** `pdfinfo` -> semua A4 (sertifikat landscape, ID card 85.6x54mm = 242.6x153.07pt); `pdffonts` -> Liberation-Sans / -Bold (letter & bisnis), Liberation-Serif / -Bold (transkrip & sertifikat) ter-embed; render 8/8 sukses.
+
+## 2026-12-08 — Admin Seulamat Bush dibuat dan diuji
+- **Permintaan Yang Mulia:** buka project Seulamat Bush dan siapkan email/password admin agar dapat login serta memberi arahan berikutnya.
+- **Project:** `/root/project-seulamat-bush`; backend aktif di `127.0.0.1:3100`, frontend aktif di `0.0.0.0:5273`.
+- **Akun:** `admin@seulamat-bush.local`, role `ADMIN`, status `AKTIF`; akun dibuat/reset pada database aktif.
+- **Verifikasi:** login langsung dan lewat proxy frontend sama-sama HTTP 200, token valid, profile mengembalikan role `ADMIN`.
+- **Kredensial:** password tidak dicatat di catatan; file lokal permission `600` berada di `/root/.seulamat-bush-admin-credentials`.
+- **Akses:** halaman admin LAN `http://192.168.8.103:5273/admin/login`; akses dari internet belum terbuka pada port 5273 dan membutuhkan port forwarding/tunnel.
+
+## 2026-12-11 — paypal-addcard: OTP via temp mail ftstoresz
+- Yang Mulia pakai temp mail https://temp.ftstoresz.com (API `https://api-mail.ftstoresz.com`, kotak publik tanpa login: `GET /emails/<alamat>?limit=N`, isi lengkap `GET /inbox/<id>`, domain `GET /domains`).
+- Script `projects/paypal-addcard/paypal_addcard.py` diubah: `TempFtFetcher` + `build_fetcher` (env `MAIL_PROVIDER=tempft`, `TEMPMAIL_ADDRESS`, `TEMPMAIL_URL`), `open_tempmail_tab` (buka tab + isi alamat), `otp_prompted` (deteksi halaman kode via teks, bukan cuma selector), `go_to_home` sebelum menu kartu. Selftest lolos, commit 971ef2c.
