@@ -304,6 +304,54 @@ class MailTmFetcher:
         return ""
 
 
+class TempFtFetcher:
+    """Pembaca kotak surat temp.ftstoresz.com lewat API publiknya.
+
+    Kotak surat bersifat publik: cukup alamat emailnya, tanpa login.
+    Endpoint: GET /emails/<alamat>?limit=N  -> daftar email
+              GET /inbox/<id>              -> isi lengkap satu email
+    """
+
+    BASE = "https://api-mail.ftstoresz.com"
+
+    def __init__(self, address: str):
+        self.address = address
+
+    def _get(self, path: str):
+        req = urllib.request.Request(
+            self.BASE + path, headers={"Accept": "application/json", "User-Agent": "Mozilla/5.0"}
+        )
+        with urllib.request.urlopen(req, timeout=25) as r:
+            raw = r.read()
+        data = json.loads(raw) if raw else {}
+        if not data.get("success"):
+            raise RuntimeError("temp mail: %s" % str(data.get("error"))[:80])
+        return data.get("result")
+
+    def latest_code(self, since_ts: float = 0.0, only_paypal: bool = True) -> str:
+        msgs = self._get("/emails/%s?limit=10" % urllib.parse.quote(self.address)) or []
+        for m in msgs:
+            ts = 0.0
+            stamp = m.get("received_at") or m.get("created_at") or ""
+            try:
+                ts = time.mktime(time.strptime(str(stamp)[:19], "%Y-%m-%dT%H:%M:%S"))
+            except Exception:
+                ts = 0.0
+            if since_ts and ts and ts < since_ts - 600:
+                continue
+            sender = (str(m.get("from_address") or "") + " " + str(m.get("subject") or "")).lower()
+            if only_paypal and "paypal" not in sender:
+                continue
+            full = self._get("/inbox/" + str(m.get("id"))) or {}
+            text = " ".join(
+                str(full.get(k) or "") for k in ("subject", "from_address", "body", "text")
+            )
+            code = extract_code(text)
+            if code:
+                return code
+        return ""
+
+
 class ImapFetcher:
     """Pembaca kotak surat lewat IMAP (Gmail/Outlook/dll. dengan app password)."""
 
@@ -359,7 +407,12 @@ class ImapFetcher:
 def build_fetcher():
     """Pilih fetcher sesuai .env. Return (callable, label) atau (None, '')."""
     kind = cfg("MAIL_PROVIDER").lower()
-    if kind in ("mailtm", "mail.tm", "tempmail") or (not kind and cfg("MAILTM_ADDRESS")):
+    if kind in ("tempft", "ftstoresz", "temp") or (not kind and cfg("TEMPMAIL_ADDRESS")):
+        address = cfg("TEMPMAIL_ADDRESS")
+        if not address:
+            return None, ""
+        return TempFtFetcher(address).latest_code, "temp:" + address
+    if kind in ("mailtm", "mail.tm") or (not kind and cfg("MAILTM_ADDRESS")):
         address = cfg("MAILTM_ADDRESS")
         password = cfg("MAILTM_PASSWORD")
         if not address or not password:
@@ -649,34 +702,124 @@ def do_login(page, creds: Creds) -> bool:
     return True
 
 
-def handle_otp(page, timeout: int) -> bool:
-    """Kalau PayPal minta kode, ambil dari store/web lalu submit."""
-    box = wait_any(page, OTP_INPUT, 6000)
+def open_tempmail_tab(ctx, page):
+    """Buka temp mail di tab baru supaya Yang Mulia bisa lihat kotaknya."""
+    url = cfg("TEMPMAIL_URL", "https://temp.ftstoresz.com/")
+    address = cfg("TEMPMAIL_ADDRESS")
+    try:
+        tab = ctx.new_page()
+        tab.goto(url, wait_until="domcontentloaded", timeout=45000)
+        if address:
+            # situs ini menerima alamat lewat input "user@domain.com + Enter"
+            box = wait_any(tab, ["input[placeholder*='@']", "input[type='text']"], 12000)
+            if box:
+                box.click()
+                box.fill(address)
+                box.press("Enter")
+        tab.bring_to_front()
+        _log("  → temp mail dibuka: %s" % url)
+        return tab
+    except Exception as exc:  # noqa: BLE001
+        _log("  ! gagal buka temp mail: %s" % str(exc)[:90])
+        return None
+
+
+def otp_prompted(page) -> bool:
+    """Deteksi halaman minta kode, walau selectornya beda-beda."""
+    if wait_any(page, OTP_INPUT, 1500):
+        return True
+    t = body_text(page).lower()
+    keys = ("check your email", "we sent", "enter the code", "6-digit", "six-digit",
+            "security code", "verification code", "confirm your identity", "kode",
+            "we emailed", "sent a code", "sent you a code")
+    return any(k in t for k in keys)
+
+
+def handle_otp(page, ctx, timeout: int) -> bool:
+    """Kalau PayPal minta kode: buka temp mail, tarik kode, submit, lalu lanjut."""
+    box = wait_any(page, OTP_INPUT, 12000)
+    if not box and not otp_prompted(page):
+        _log("\n[2] PayPal tidak meminta kode — langsung lanjut.")
+        return True
     if not box:
-        return True  # tidak diminta kode
-    _log("\n[2] PayPal meminta kode verifikasi.")
-    web = "http://127.0.0.1:%d/" % int(cfg("OTP_PORT", str(OTP_PORT_DEFAULT)))
-    _log("  Web kode: %s" % web)
-    _log("  Menunggu kode dari email%s…" % (" atau isi manual di web")
-          if True else "")
-    started = time.time()
-    code = otp_wait(timeout=timeout, min_ts=started - 5)
-    if not code:
-        code = ask("  Kode tidak terdeteksi otomatis. Masukkan manual", "")
-    if not code:
-        _log("  ✗ Tidak ada kode, login tidak bisa lanjut.")
+        _log("\n[2] Halaman minta kode terdeteksi, menunggu kolom kode muncul…")
+        box = wait_any(page, OTP_INPUT, 30000)
+    if not box:
+        _shot(page, "otp_no_input")
+        _log("  ✗ Kolom kode tidak ditemukan. URL: %s" % page.url)
+        _log("    Teks: %s" % body_text(page)[:220].replace("\n", " | "))
         return False
+
+    _log("\n[2] PayPal meminta kode verifikasi.")
+    tab = open_tempmail_tab(ctx, page)
+    page.bring_to_front()
+
+    fetchers = []
+    try:
+        fetch, label = build_fetcher()
+        if fetch:
+            fetchers.append((fetch, label))
+    except Exception as exc:  # noqa: BLE001
+        _log("  ! pembaca email gagal: %s" % str(exc)[:100])
+
+    _log("  Menunggu kode masuk ke email…")
+    started = time.time()
+    code = ""
+    for _ in range(max(3, timeout // 3)):
+        for fetch, label in fetchers:
+            try:
+                code = fetch(since_ts=started - 120)
+            except Exception as exc:  # noqa: BLE001
+                _log("  ! %s: %s" % (label, str(exc)[:80]))
+                code = ""
+            if code:
+                _log("  → kode %s didapat dari %s" % (code, label))
+                otp_set(code, label)
+                break
+        if code:
+            break
+        time.sleep(3)
+
+    if not code:
+        web = "http://127.0.0.1:%d/" % int(cfg("OTP_PORT", str(OTP_PORT_DEFAULT)))
+        _log("  Kode belum terdeteksi otomatis.")
+        _log("  Buka %s atau temp mail di browser, lalu masukkan kode di sini." % web)
+        code = otp_wait(timeout=max(30, timeout - int(time.time() - started)), min_ts=started - 5) or ask("  Kode", "")
+
+    if not code:
+        _log("  ✗ Tanpa kode, login tidak bisa lanjut.")
+        return False
+
+    page.bring_to_front()
     box.click()
-    box.fill(code)
-    sub = wait_any(page, OTP_SUBMIT, 6000)
+    box.fill("")
+    for ch in code:
+        box.type(ch, delay=60)
+    sub = wait_any(page, OTP_SUBMIT, 8000)
     (sub or box).click()
     _log("  → kode dikirim, menunggu halaman akun…")
-    page.wait_for_timeout(8000)
+    page.wait_for_timeout(9000)
     return True
 
 
+def go_to_home(page) -> None:
+    """Masuk ke beranda akun dulu, seperti alur manual."""
+    _log("\n[3] Membuka beranda akun…")
+    for url in ("https://www.paypal.com/myaccount/home",
+                "https://www.paypal.com/myaccount/summary"):
+        try:
+            page.goto(url, wait_until="domcontentloaded", timeout=60000)
+            page.wait_for_timeout(5000)
+            if "log in" not in body_text(page).lower()[:400]:
+                _log("  → %s" % url)
+                return
+        except Exception:
+            continue
+    _log("  ! beranda tidak terkonfirmasi, lanjut saja.")
+
+
 def go_to_cards(page) -> bool:
-    _log("\n[3] Membuka menu Kartu…")
+    _log("\n[4] Buka menu Kartu…")
     for url in (
         "https://www.paypal.com/myaccount/money/cards",
         "https://www.paypal.com/myaccount/wallet",
@@ -821,10 +964,11 @@ def run(args) -> int:
         if not do_login(page, creds):
             status, reason, detail = "GAGAL", "login tidak selesai", "form login tidak muncul"
             raise SystemExit(0)
-        if not handle_otp(page, args.otp_timeout):
+        if not handle_otp(page, ctx, args.otp_timeout):
             status, reason, detail = "GAGAL", "verifikasi kode gagal", "kode tidak masuk"
             raise SystemExit(0)
 
+        go_to_home(page)
         if not go_to_cards(page):
             status, reason, detail = "GAGAL", "halaman kartu tidak terbuka", page.url
             raise SystemExit(0)
@@ -832,7 +976,7 @@ def run(args) -> int:
             status, reason, detail = "GAGAL", "form tambah kartu tidak terbuka", page.url
             raise SystemExit(0)
 
-        _log("\n[4] Mengisi data kartu…")
+        _log("\n[5] Mengisi data kartu…")
         ok_num = fill_field(page, CARD_NUM, creds.card, "nomor kartu")
         fill_field(page, CARD_EXP, creds.exp, "kedaluwarsa")
         fill_field(page, CARD_CVV, creds.cvv, "CVV")

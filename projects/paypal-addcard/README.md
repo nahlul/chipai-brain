@@ -23,6 +23,7 @@ Kalau muncul verifikasi keamanan (slider), geser di jendela browser sampai lolos
 
 ## Sumber kode
 
+- **temp mail ftstoresz** (default) — isi `TEMPMAIL_ADDRESS` saja, tanpa password. Saat PayPal minta kode, script membuka tab temp mail, menarik kode dari API, mengisinya, lalu submit.
 - **mail.tm** — isi `MAIL_PROVIDER=mailtm`, `MAILTM_ADDRESS`, `MAILTM_PASSWORD`.
 - **IMAP** (Gmail app password) — isi `MAIL_PROVIDER=imap`, `IMAP_USER`, `IMAP_PASSWORD`.
 - **Manual** — kosongkan semua; kode diisi di http://127.0.0.1:8099/ atau di terminal.
