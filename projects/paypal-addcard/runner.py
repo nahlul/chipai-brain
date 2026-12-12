@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from config import INPUTS_DIR, LOGS_DIR, Settings
-from core import browser, telegram
+from core import browser, prompt, telegram
 from core.logger import log, mask_card, new_run_id
 from core.retry import StepFailed, retry
 from flows import card, login, verify
@@ -227,20 +227,18 @@ def run_single(
 def run_manual(settings: Settings) -> int:
     run_id = new_run_id()
     print("\n── Data akun ──")
-    email = input("Email PayPal: ").strip()
-    import getpass
-
-    password = getpass.getpass("Password PayPal: ")
-    temp_address = input("Email temp mail: ").strip()
+    email = prompt.ask("Email PayPal: ")
+    password = prompt.ask_secret("Password PayPal: ")
+    temp_address = prompt.ask("Email temp mail: ")
     if not EMAIL_RE.match(temp_address):
         print("Email temp mail tidak valid.")
         return 2
 
     print("\n── Data kartu ──")
-    number = input("Nomor kartu: ").strip()
-    exp = input("Kedaluwarsa (MM/YY): ").strip()
-    cvv = getpass.getpass("CVV: ")
-    holder = input("Nama di kartu (opsional): ").strip()
+    number = prompt.ask("Nomor kartu: ")
+    exp = prompt.ask("Kedaluwarsa (MM/YY): ")
+    cvv = prompt.ask_secret("CVV: ")
+    holder = prompt.ask("Nama di kartu (opsional): ")
 
     try:
         account = validate_account(email, password)
@@ -253,7 +251,7 @@ def run_manual(settings: Settings) -> int:
     print(f"Email    : {account.email}")
     print(f"Temp mail: {temp_address}")
     print(f"Kartu    : {mask_card(card_data.number)}  exp {card_data.exp}")
-    if input("Lanjut? (y/n): ").strip().lower() not in ("y", "ya", "yes"):
+    if not prompt.confirm("Lanjut? (y/n): "):
         print("Dibatalkan.")
         return 0
 
@@ -279,7 +277,7 @@ def run_wordlist(settings: Settings, resume: bool = False) -> int:
 
     start = read_progress() if resume else 0
     print(f"Akun: {len(accounts)} | Kartu: {len(cards)} | mulai dari index {start}")
-    if input("Lanjut? (y/n): ").strip().lower() not in ("y", "ya", "yes"):
+    if not prompt.confirm("Lanjut? (y/n): "):
         print("Dibatalkan.")
         return 0
 

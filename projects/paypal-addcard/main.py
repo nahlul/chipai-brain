@@ -8,6 +8,7 @@ import sys
 import typer
 
 from config import Settings, load_settings
+from core import prompt
 from core.logger import new_run_id, setup_logging
 from runner import run_manual, run_wordlist
 
@@ -19,9 +20,11 @@ def ask_mode() -> str:
     print("  [1] Manual")
     print("  [2] Sesuai wordlist")
     for _ in range(3):
-        choice = input("Pilihan (1/2): ").strip()
+        choice = prompt.ask("Pilihan (1/2): ")
         if choice in ("1", "2"):
             return choice
+        if not choice:
+            break
         print("  Masukkan 1 atau 2.")
     return ""
 

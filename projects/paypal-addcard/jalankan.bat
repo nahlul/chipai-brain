@@ -10,7 +10,7 @@ if not exist ".venv\Scripts\python.exe" (
 )
 
 call .venv\Scripts\activate.bat
-python paypal_addcard.py %*
+python main.py %*
 set kode=%errorlevel%
 echo.
 echo Selesai dengan kode %kode%.
