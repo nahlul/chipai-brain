@@ -495,3 +495,9 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPDN5dCmxiXigHxtQVAZNpRzB+RyUApo0QUFG67RyWiK
 - Verifikasi: 12/12 test hijau (3x), CLI `--help` benar, prompt EOF tidak crash, wordlist kosong ditolak rapi. Commit d59f8d2 + f9d972f.
 - Paket kirim: `/root/chipai-brain/output/paypal-addcard.zip` (37 file, tanpa .venv/.profile/logs).
 - Catatan: `zip` tidak terpasang di host ini — bikin arsip pakai `python3 -m zipfile`/modul `zipfile`.
+
+## 2026-12-12 — tempmail-bot: fix spam traceback jaringan
+- Gejala: bot.log penuh traceback httpx.ReadError/ConnectError dari getUpdates (jaringan VPS→api.telegram.org tidak stabil), log jadi tidak kebaca.
+- Fix di projects/tempmail-bot/bot.py: (1) error handler `on_error` — NetworkError/TimedOut cuma di-log warning, error lain log error; (2) `AIORateLimiter` di Application.builder (butuh paket aiolimiter).
+- venv Hermes tidak punya pip: install paket pakai `/root/.hermes/tools/python-3.14.9+.../bin/python3 -m pip install <pkg> --target <venv>/lib/python3.14/site-packages`.
+- Verifikasi: bot start, log `siap: 92 domain, 5000 nama`, 17x getUpdates tanpa traceback, sendMessage 200 (message_id 9). Commit 164d48f.
