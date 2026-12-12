@@ -1,0 +1,8 @@
+# .profile/ (cookie sesi), logs, screenshots, .venv
+.profile/
+logs/
+screenshots/
+.venv/
+__pycache__/
+.pytest_cache/
+.env

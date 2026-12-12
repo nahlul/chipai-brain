@@ -1,0 +1,20 @@
+{
+  "_note": "Selector temp.ftstoresz.com. Diinventarisasi dari halaman nyata, bukan tebakan.",
+  "inbox_input": [
+    "input[placeholder*='@']",
+    "input[type='email']",
+    "input[type='text']",
+    "input#email",
+    "input[name='email']"
+  ],
+  "submit_button": [
+    "button[type='submit']",
+    "button:has-text('Cek')",
+    "button:has-text('Check')",
+    "button:has-text('Buka')"
+  ],
+  "message_container": ["#emails", ".email-list", "[data-email]", "table tbody tr"],
+  "message_body": [".email-body", ".message-body", "iframe#email-body", ".content"],
+  "sender_must_contain": "paypal",
+  "refresh_interval_ms": [2500, 4500]
+}

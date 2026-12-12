@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><title>Tautkan kartu</title></head>
+<body>
+  <form id="cardForm">
+    <label for="cardnumber">Nomor kartu</label>
+    <input id="cardnumber" name="cardnumber" autocomplete="cc-number">
+    <input id="cardExpiry" name="cardExpiry" autocomplete="cc-exp">
+    <input id="cardCvv" name="cardCvv" autocomplete="cc-csc">
+    <input id="cardholderName" name="cardholderName" autocomplete="cc-name">
+    <input id="billingLine1" name="billingLine1" autocomplete="address-line1">
+    <input id="billingCity" name="billingCity" autocomplete="address-level2">
+    <select id="billingState" name="billingState">
+      <option>DKI Jakarta</option><option>Jawa Barat</option><option>Bali</option>
+    </select>
+    <input id="billingPostalCode" name="billingPostalCode" autocomplete="postal-code">
+    <input id="billingPhone" name="billingPhone" autocomplete="tel">
+    <button type="submit">Tautkan Kartu</button>
+  </form>
+</body></html>

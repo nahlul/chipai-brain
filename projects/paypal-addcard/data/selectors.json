@@ -1,0 +1,80 @@
+{
+  "signin_email": ["input#email", "input[name='login_email']", "input[type='email']"],
+  "signin_next": ["button#btnNext", "button:has-text('Berikutnya')", "button:has-text('Next')", "[data-testid='next-button']"],
+  "signin_password": ["input#password", "input[name='login_password']", "input[type='password']"],
+  "signin_login": ["button#btnLogin", "button:has-text('Masuk')", "button:has-text('Log In')", "button[type='submit']"],
+  "signin_error": ["#emailErrorMessage", "#passwordErrorMessage", "[role='alert']", ".notification-text"],
+  "verify_options": [
+    "button:has-text('Email')",
+    "button:has-text('SMS')",
+    "button:has-text('Text')",
+    "[data-testid*='challenge'] button",
+    "li[role='option']"
+  ],
+  "verify_markers": [
+    "confirm your identity",
+    "verify your identity",
+    "konfirmasi identitas",
+    "we sent a code",
+    "kami mengirim kode",
+    "check your email",
+    "cek email",
+    "security code",
+    "kode keamanan"
+  ],
+  "otp_input": [
+    "input#otpCode",
+    "input[name='otpCode']",
+    "input[autocomplete='one-time-code']",
+    "input[inputmode='numeric']",
+    "input[name*='otp' i]"
+  ],
+  "otp_submit": ["button#btnNext", "button:has-text('Continue')", "button:has-text('Verify')", "button[type='submit']"],
+  "card_number": ["input#cardnumber", "input[name='cardnumber']", "input[autocomplete='cc-number']", "input[id*='card-number' i]"],
+  "card_exp": ["input#cardExpiry", "input[name='cardExpiry']", "input[autocomplete='cc-exp']", "input[id*='expiry' i]"],
+  "card_cvv": ["input#cardCvv", "input#cvv", "input[name='cardCvv']", "input[autocomplete='cc-csc']", "input[id*='cvv' i]"],
+  "card_name": ["input#cardholderName", "input[name='cardholderName']", "input[autocomplete='cc-name']"],
+  "card_submit": [
+    "button:has-text('Tautkan Kartu')",
+    "button:has-text('Link Card')",
+    "button:has-text('Add Card')",
+    "button:has-text('Tambahkan Kartu')",
+    "button[type='submit']"
+  ],
+  "address_line": ["input#billingLine1", "input[name='billingLine1']", "input[autocomplete='address-line1']"],
+  "address_city": ["input#billingCity", "input[name='billingCity']", "input[autocomplete='address-level2']"],
+  "address_state": ["select#billingState", "select[name='billingState']", "input#billingState", "input[autocomplete='address-level1']"],
+  "address_zip": ["input#billingPostalCode", "input[name='billingPostalCode']", "input[autocomplete='postal-code']"],
+  "address_phone": ["input#billingPhone", "input[name='billingPhone']", "input[autocomplete='tel']"],
+  "success_markers": [
+    "card has been added",
+    "card was added",
+    "card added",
+    "has been linked",
+    "was linked",
+    "successfully added",
+    "successfully linked",
+    "kartu berhasil"
+  ],
+  "blocked_markers": [
+    "confirm your card",
+    "verify your card",
+    "we need more information",
+    "action required",
+    "temporary hold",
+    "confirm your identity",
+    "additional information"
+  ],
+  "fail_markers": [
+    "couldn't add",
+    "could not add",
+    "unable to add",
+    "declined",
+    "invalid",
+    "incorrect",
+    "not accepted",
+    "expired",
+    "doesn't match",
+    "something went wrong"
+  ]
+}

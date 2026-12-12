@@ -1,0 +1,3 @@
+# format: email:password  (satu akun per baris)
+contoh1@mailinator.com:rahasia123
+contoh2@mailinator.com:rahasia456

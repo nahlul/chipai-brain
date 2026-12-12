@@ -1,0 +1,19 @@
+[project]
+name = "paypal-flow"
+version = "2.0.0"
+description = "PayPal auto-flow: login, OTP via temp mail, tambah kartu, lapor Telegram"
+requires-python = ">=3.11"
+dependencies = [
+    "patchright>=1.49",
+    "loguru>=0.7",
+    "typer>=0.12",
+    "python-dotenv>=1.0",
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

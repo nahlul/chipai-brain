@@ -1,36 +1,50 @@
-# PayPal Add Card
+# paypal-flow
 
-Script lokal: buka browser di komputer sendiri, login PayPal, ambil kode dari email, buka menu Kartu, isi data, lapor status.
+Login PayPal → lewati OTP lewat temp mail → tautkan kartu → lapor Telegram.
+Dua mode: **manual** (satu akun, isi di prompt) dan **wordlist** (batch, resume).
 
-## Persiapan (sekali)
+## Pasang
 
-1. Install Python 3.10+ dari https://www.python.org/downloads/windows/ — **centang "Add python.exe to PATH"**.
-2. Klik dua kali `install_windows.bat`.
-3. Buka `.env` (Notepad) dan isi data akun, kartu, serta sumber kode email.
+```bash
+cd /root/chipai-brain/projects/paypal-addcard
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/patchright install chromium
+cp .env.example .env      # isi TELEGRAM_BOT_TOKEN & TELEGRAM_CHAT_ID kalau mau notif
+```
 
-## Menjalankan
+## Jalan
 
-Klik dua kali `jalankan.bat`.
+```bash
+.venv/bin/python main.py              # pilih 1 (manual) atau 2 (wordlist)
+.venv/bin/python main.py --headless   # tanpa jendela
+.venv/bin/python main.py --resume     # lanjut batch dari index terakhir
+```
 
-Kalau muncul verifikasi keamanan (slider), geser di jendela browser sampai lolos, lalu tekan Enter di terminal.
+Wordlist: `inputs/accounts.txt` (`email:password`) dan `inputs/cards.txt`
+(`nomor|exp|cvv|nama`). Kartu diputar berurutan per akun (`index % jumlah kartu`).
+Alamat penagihan Indonesia acak diambil dari `data/addresses_id.jsonl`
+(1200 baris, 36 provinsi, 105 kota) — di-generate ulang dengan
+`scripts/gen_addresses.py`.
 
-## Pilihan
+## Hasil
 
-- `jalankan.bat --dry-run` — isi form tanpa submit, untuk cek dulu.
-- `jalankan.bat --keep 120` — biarkan browser terbuka 2 menit setelah selesai.
-- `jalankan.bat --otp-only` — hanya buka halaman kode (http://127.0.0.1:8099/).
-- `jalankan.bat --selftest` — tes komponen tanpa menyentuh PayPal.
+Tiga status: `SUCCESS`, `VERIFY_BLOCKED` (kartu minta konfirmasi tambahan,
+screenshot disimpan), `FAILED` (alasan di log). Ringkasan dikirim ke Telegram
+dalam tiga blok terpisah. Log: `logs/app.log`, screenshot: `screenshots/<run_id>/`
+(maks `SHOT_LIMIT` per run).
 
-## Sumber kode
+## Struktur
 
-- **temp mail ftstoresz** (default) — isi `TEMPMAIL_ADDRESS` saja, tanpa password. Saat PayPal minta kode, script membuka tab temp mail, menarik kode dari API, mengisinya, lalu submit.
-- **mail.tm** — isi `MAIL_PROVIDER=mailtm`, `MAILTM_ADDRESS`, `MAILTM_PASSWORD`.
-- **IMAP** (Gmail app password) — isi `MAIL_PROVIDER=imap`, `IMAP_USER`, `IMAP_PASSWORD`.
-- **Manual** — kosongkan semua; kode diisi di http://127.0.0.1:8099/ atau di terminal.
+- `main.py` — CLI, pilih mode
+- `runner.py` — validasi (Luhn, exp, email), wordlist, resume, orkestrasi
+- `flows/` — `login`, `verify` (temp mail + regex OTP), `card`, `address`
+- `core/` — `browser` (persistent context anti-bot), `humanize`, `retry`, `telegram`, `logger`
+- `tests/` — 12 test: selector terhadap fixture HTML, validasi, format pesan
 
 ## Catatan
 
-- Profil browser disimpan di `.profile/` supaya sesi dan cookie keamanan dipakai ulang.
-- Screenshot tiap langkah ada di `shots/`.
-- Status akhir: BERHASIL / PENDING / GAGAL / TIDAK DIKETAHUI. PENDING berarti PayPal minta konfirmasi tambahan (kode bank, verifikasi kartu) — buka jendela browser kalau `--keep` dipakai.
-- Jangan jalankan dua instance sekaligus; port 8099 dipakai.
+- Jalankan **headed** kalau DataDome sering menantang; headless hanya untuk batch malam.
+- Selector temp mail ada di `data/temp_mail.json` — perbarui kalau markup situs berubah.
+- `--resume` membaca `logs/progress.json`; hapus file itu untuk mulai dari awal.
+- Jangan jalankan dua instance sekaligus (profil browser `.profile/` dipakai bersama).
