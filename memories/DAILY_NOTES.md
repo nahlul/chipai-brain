@@ -590,3 +590,9 @@ gpt-6.1-terra 46.1s, gpt-6.1-sol 58.8s, glm-5.3-uncensored 502 @66s (node mati).
 - Plus: dump PG `mudik_db` (custom + SQL), dist build live, uploads/storage, systemd unit, cloudflared config+cert+kredensial tunnel, daftar paket apt.
 - SHA-256 plaintext v2: `c9faf651...aa26d4` (560 entri, decrypt verified sama).
 - File: `backups/chipai-vault-2026-12-14.tar.gz.enc` @ commit `8458bcb`+.
+
+## 2026-12-14 (lanjutan 2) — Audit "sudah semua?" → Vault v3
+
+- Yang Mulia tanya kelengkapan; hasil audit menemukan yang belum masuk: SSH private key, state tailscale, DB MariaDB `panel` (Pterodactyl), panel/wings config, `/root/ptero-setup`, volume docker 9router (50M) & portainer, crontab + scripts.
+- Vault v3: 614 entri, 15 MB, SHA-256 `a8a9f233...6b726`, decrypt verified.
+- **Temuan penting:** MongoDB tidak terpasang di mesin ini → backend Dishub tidak bisa jalan sampai Mongo + data `trans_koetaradja` dipulihkan. Dishub/docgen/checkin juga tanpa systemd (manual).

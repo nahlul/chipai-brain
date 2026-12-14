@@ -2,7 +2,7 @@
 
 File: `chipai-vault-2026-12-14.tar.gz.enc`
 Algoritma: AES-256-CBC + PBKDF2 (200.000 iterasi).
-SHA-256 plaintext (v2): `c9faf6519cdf978fe5e5fbfa07b0388cd33b2c6648b060414cdaa37fb4aa26d4`
+SHA-256 plaintext (v2): `a8a9f2330798b760f67567e9b49b1b02734702f9ac2851439ceef2c78616b726`
 
 Password TIDAK disimpan di repo (repo ini publik). Password diserahkan langsung
 ke Yang Mulia Nahlul via chat dan disimpan di `/root/.chipai-vault-pass` (mode 600)
@@ -21,6 +21,12 @@ pada mesin lama.
 - `deploy/cloudflared/` — config tunnel, cert.pem, kredensial tunnel (seulamat/panel/node.chiphoster.com)
 - `deploy/systemd/` — unit seulamat-backend, seulamat-web, tempmail-bot, cloudflared
 - `deploy/packages-installed.txt` — daftar paket apt terpasang
+- `auth/ssh/` — private key ed25519 + config SSH (wajib untuk push/pull repo setelah reinstall)
+- `auth/tailscale/` — state tailscaled + profil node
+- `deploy/mariadb/panel.sql` — dump database panel Pterodactyl
+- `deploy/pterodactyl/` — panel `.env`, wings `config.yml`, skrip ptero-setup, `/var/lib/pterodactyl`
+- `docker/9router_data.tar.gz`, `docker/portainer_data.tar.gz`, `docker/inspect.json`
+- `crontab/root.crontab`, `scripts/root-scripts/`
 - `hermes/` — config.yaml, auth.json, cron, skills, memories (DAILY_NOTES.md), install.sh
 
 ## Cara restore
@@ -31,7 +37,7 @@ openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
   -out chipai-vault.tar.gz -pass pass:'<PASSWORD>'
 
 # cek integritas
-sha256sum chipai-vault.tar.gz   # harus c9faf651...
+sha256sum chipai-vault.tar.gz   # harus a8a9f233...
 
 tar xzf chipai-vault.tar.gz -C /root/restore
 
@@ -65,3 +71,12 @@ seulamat.chiphoster.com
 panel.chiphoster.com -> 127.0.0.1:80 (nginx/pterodactyl)
 node.chiphoster.com  -> 127.0.0.1:8080 (wings)
 ```
+
+## Temuan saat audit (2026-12-14)
+
+- **MongoDB tidak terpasang / tidak berjalan** di mesin ini (`mongod` tidak ada, port 27017 kosong).
+  Artinya backend Dishub (`MONGO_URL=mongodb://127.0.0.1:27017`) belum bisa hidup sampai MongoDB
+  + data `trans_koetaradja` dipulihkan dari mesin lain. Tidak ada data Mongo yang bisa dibackup dari sini.
+- Dishub/docgen/consent-checkin tidak punya unit systemd aktif — dijalankan manual.
+- Layanan aktif: postgresql, mariadb, nginx, cloudflared, seulamat-backend, seulamat-web, tempmail-bot, redis, docker (portainer, 9router), pteroq, wings.
+- SSH key di `/root/.ssh/id_ed25519` = kunci push ke GitHub; tanpa ini reinstall tidak bisa `git push`.
