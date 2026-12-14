@@ -1,12 +1,24 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><title>Konfirmasi identitas</title></head>
+<html lang="id"><head><meta charset="utf-8"><title>Choose how to continue</title></head>
 <body>
-  <h1>Confirm your identity</h1>
-  <p>We sent a code to your email. Enter the security code to continue.</p>
+  <h1>Choose how to continue</h1>
+  <p>Confirm your identity. Pick how you want to get your code.</p>
   <ul>
-    <li role="option"><button type="button">Kirim kode ke email</button></li>
-    <li role="option"><button type="button">Kirim kode lewat SMS</button></li>
+    <li role="option"><button type="button">Get an email</button></li>
+    <li role="option"><button type="button">Text me a code</button></li>
   </ul>
-  <input id="otpCode" name="otpCode" inputmode="numeric" autocomplete="one-time-code">
-  <button id="btnNext" type="submit">Continue</button>
+  <div id="step">
+    <p>We sent a code to your email. Enter the security code to continue.</p>
+    <p>Kode keamanan Anda <b>481920</b>. Berlaku 10 menit.</p>
+    <input id="otpCode" name="otpCode" inputmode="numeric" autocomplete="one-time-code">
+    <button id="btnNext" type="submit">Continue</button>
+  </div>
+  <script>
+    document.querySelectorAll('li[role="option"] button').forEach((b) =>
+      b.addEventListener('click', () => {
+        document.getElementById('step').hidden = true;
+        document.getElementById('step').hidden = false;
+      })
+    );
+  </script>
 </body></html>

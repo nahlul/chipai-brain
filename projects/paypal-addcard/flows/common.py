@@ -31,7 +31,7 @@ def wait_any(page: Any, key_or_list: str | list[str], timeout_ms: int = 15000) -
         for s in options:
             try:
                 loc = page.locator(s).first
-                if loc.count() and loc.is_visible():
+                if loc.count() and loc.is_visible() and loc.is_enabled():
                     return loc
             except Exception:  # noqa: BLE001
                 continue

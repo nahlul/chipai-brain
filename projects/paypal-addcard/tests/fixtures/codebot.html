@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><title>temptcode_bot</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 0; background: #0f1620; color: #e6edf3; }
+  header { padding: 12px 16px; border-bottom: 1px solid #22303f; font-weight: 600; }
+  #chat { padding: 16px; display: flex; flex-direction: column; gap: 8px; min-height: 300px; }
+  .bubble { max-width: 70%; padding: 8px 12px; border-radius: 12px; background: #1c2733; }
+  .bubble.out { align-self: flex-end; background: #2b5278; }
+  footer { position: sticky; bottom: 0; padding: 10px 16px; border-top: 1px solid #22303f; background: #0f1620; }
+  #editable-message-text { min-height: 22px; padding: 8px 10px; border: 1px solid #2b3a4a; border-radius: 8px; outline: none; }
+</style>
+</head>
+<body>
+<header>@temptcode_bot</header>
+<div id="chat">
+  <div class="bubble">Kirim alamat email untuk melihat kode masuk.</div>
+</div>
+<footer>
+  <div id="editable-message-text" contenteditable="true" role="textbox" aria-label="Message"></div>
+</footer>
+<script>
+  const chat = document.getElementById('chat');
+  const box = document.getElementById('editable-message-text');
+  box.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const email = box.innerText.trim();
+    if (!email) return;
+    const out = document.createElement('div');
+    out.className = 'bubble out';
+    out.textContent = email;
+    chat.appendChild(out);
+    box.innerText = '';
+    setTimeout(() => {
+      const reply = document.createElement('div');
+      reply.className = 'bubble';
+      reply.innerHTML = '<div class="message">PayPal: kode keamanan Anda <b>481920</b>. Berlaku 10 menit.</div>';
+      chat.appendChild(reply);
+    }, 400);
+  });
+</script>
+</body>
+</html>

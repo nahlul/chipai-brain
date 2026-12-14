@@ -44,14 +44,14 @@ def test_verify_page_detected_and_code_extracted(page):
     _open(page, "verify.html")
     assert verify.is_verify_page(page) is True
     assert wait_any(page, "otp_input", 3000) is not None
-    assert verify.extract_code(body_text(page)) == "lewat"
+    assert verify.extract_code(body_text(page)) == "481920"
     assert verify.extract_code("Kode keamanan Anda 481920, berlaku 10 menit") == "481920"
     assert verify.extract_code("<p>Enter code <b>204871</b></p>") == "204871"
 
 
-def test_choose_option_prefers_email(page):
+def test_choose_email_option_prefers_email(page):
     _open(page, "verify.html")
-    assert verify.choose_option(page) == "email"
+    assert verify.choose_email_option(page, "uji") is True
 
 
 def test_card_fields_and_address(page):
@@ -81,3 +81,21 @@ def test_classify_markers():
     assert classify("We need more information. Confirm your card.")[0] == "VERIFY_BLOCKED"
     assert classify("Sorry, that card was declined by the issuer.")[0] == "FAILED"
     assert classify("")[0] == "FAILED"
+
+
+def test_code_bot_flow_types_email_and_reads_code(page):
+    """Alur bot pembaca kode: kirim email ke chat, tunggu kode, paste ke OTP PayPal."""
+    _open(page, "codebot.html")
+    verify.ask_code_via_bot(page, "akun@mail.com", "uji")
+    assert "akun@mail.com" in body_text(page)
+    code = verify.poll_code_from_bot(page, timeout=10)
+    assert code == "481920"
+
+    _open(page, "verify.html")
+    verify.submit_code(page, code)
+    assert page.input_value("#otpCode") == "481920"
+
+
+def test_choose_page_detected(page):
+    _open(page, "verify.html")
+    assert verify.is_choose_page(page) is True

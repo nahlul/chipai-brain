@@ -16,10 +16,15 @@ cp .env.example .env      # isi TELEGRAM_BOT_TOKEN & TELEGRAM_CHAT_ID kalau mau 
 ## Jalan
 
 ```bash
+.venv/bin/python main.py tg-login     # sekali saja: login Telegram Web (bot pembaca kode)
 .venv/bin/python main.py              # pilih 1 (manual) atau 2 (wordlist)
 .venv/bin/python main.py --headless   # tanpa jendela
 .venv/bin/python main.py --resume     # lanjut batch dari index terakhir
 ```
+
+Kode OTP diambil dari bot `@temptcode_bot` di Telegram Web. Sesi login Telegram
+disimpan di profil `.profile/`, jadi `tg-login` cukup sekali (ulangi kalau sesi
+kedaluwarsa — gejalanya `VERIFY_BLOCKED: Telegram Web belum login`).
 
 Wordlist: `inputs/accounts.txt` (`email:password`) dan `inputs/cards.txt`
 (`nomor|exp|cvv|nama`). Kartu diputar berurutan per akun (`index % jumlah kartu`).

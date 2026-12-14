@@ -54,10 +54,33 @@ class Settings:
     max_attempts: int
     retry_backoff: float
     shot_limit: int
+    # --- bot Telegram (mode /add) ---
+    bot_token: str
+    bot_admin_ids: tuple[int, ...]
+    bot_public: bool
+    bot_otp_timeout: int
+    bot_job_timeout: int
+    bot_queue_max: int
+    bot_browser_slots: int
+    telegram_web_url: str
+    tg_state: str
 
     @property
     def telegram_enabled(self) -> bool:
         return bool(self.telegram_bot_token and self.telegram_chat_id)
+
+    @property
+    def bot_enabled(self) -> bool:
+        return bool(self.bot_token)
+
+
+def _ids(raw: str) -> tuple[int, ...]:
+    out = []
+    for part in (raw or "").replace(";", ",").split(","):
+        part = part.strip()
+        if part.lstrip("-").isdigit():
+            out.append(int(part))
+    return tuple(out)
 
 
 def load_settings() -> Settings:
@@ -77,9 +100,22 @@ def load_settings() -> Settings:
         max_attempts=_int("MAX_ATTEMPTS", 3),
         retry_backoff=_float("RETRY_BACKOFF", 2.0),
         shot_limit=_int("SHOT_LIMIT", 10),
+        bot_token=os.getenv("BOT_TOKEN", "").strip(),
+        bot_admin_ids=_ids(os.getenv("BOT_ADMIN_IDS", "")),
+        bot_public=_bool("BOT_PUBLIC", False),
+        bot_otp_timeout=_int("BOT_OTP_TIMEOUT", 180),
+        bot_job_timeout=_int("BOT_JOB_TIMEOUT", 600),
+        bot_queue_max=_int("BOT_QUEUE_MAX", 20),
+        bot_browser_slots=_int("BOT_BROWSER_SLOTS", 2),
+        telegram_web_url=os.getenv("TELEGRAM_WEB_URL", "https://web.telegram.org/k/").strip(),
+        tg_state=os.getenv("TG_STATE", ".profile/tg_state.json").strip(),
     )
 
 
 PAYPAL_SIGNIN = "https://www.paypal.com/id/signin"
 PAYPAL_SUMMARY = "https://www.paypal.com/myaccount/summary"
 PAYPAL_ADD_CARD = "https://www.paypal.com/myaccount/money/cards/new/embeddable/manual"
+
+# Bot pembaca kode OTP (dipakai manual oleh user, bukan API)
+TEMTCODE_BOT = "temptcode_bot"
+TEMTCODE_URL = "https://t.me/temptcode_bot"

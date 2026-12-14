@@ -56,7 +56,10 @@ def test_wordlist_parsing(tmp_path):
 
 
 def test_telegram_message_three_blocks():
-    s = Settings("t", "c", True, 10, 1, 2, "INFO", "u", 3, 1.0, 5)
+    s = Settings(
+        "t", "c", True, 10, 1, 2, "INFO", "u", 3, 1.0, 5,
+        "bt", (), False, 60, 300, 5, 1, "https://web.telegram.org/k/", ".profile/tg_state.json",
+    )
     results = [
         {"email": "a@b.co", "card_last4": "1111", "status": "SUCCESS", "step": "card", "reason": "ok"},
         {"email": "c@d.co", "card_last4": "2222", "status": "VERIFY_BLOCKED", "step": "verify", "reason": "otp_timeout"},

@@ -30,6 +30,47 @@ def ask_mode() -> str:
 
 
 @app.command()
+def add(
+    email: str = typer.Option(..., "--email", "-e", help="email PayPal"),
+    password: str = typer.Option("", "--password", "-p", help="password PayPal (kosong = ditanya)"),
+    cc: str = typer.Option(..., "--cc", help="nomor kartu"),
+    exp: str = typer.Option(..., "--exp", help="kedaluwarsa MM/YY"),
+    cvv: str = typer.Option("", "--cvv", help="CVV (kosong = ditanya)"),
+    headless: bool = typer.Option(False, "--headless/--headed", help="jalankan tanpa jendela browser"),
+) -> None:
+    """Tambah kartu ke satu akun: email → password → cc → exp → cvv."""
+    settings = load_settings()
+    if headless:
+        settings = Settings(**{**settings.__dict__, "headless": True})
+    new_run_id()
+    setup_logging(settings)
+    raise typer.Exit(run_manual(settings, email=email, password=password, cc=cc, exp=exp, cvv=cvv))
+
+
+@app.command()
+def tg_login() -> None:
+    """Login Telegram Web sekali (sesi disimpan di profil .profile)."""
+    from core import browser
+
+    pw, browser_obj = browser.launch(headless=False)
+    ctx = browser_obj.new_context()
+    page = ctx.new_page()
+    page.goto("https://web.telegram.org/k/", wait_until="load", timeout=90000)
+    page.wait_for_timeout(8000)
+    print("\n── Login Telegram Web ──")
+    print("1. Di jendela browser: klik 'LOG IN BY PHONE NUMBER'.")
+    print("2. Isi nomor (+62...), kirim, lalu masukkan kode dari aplikasi Telegram.")
+    print("3. Tunggu sampai daftar chat muncul.")
+    prompt.ask("Tekan Enter di sini setelah chat Telegram terbuka… ")
+    page.wait_for_timeout(3000)
+    ok = page.locator("div.input-field-input").count() > 0
+    print("Sesi tersimpan di profil .profile." if ok else "Sesi belum aktif — ulangi bila perlu.")
+    ctx.close()
+    browser_obj.close()
+    pw.stop()
+
+
+@app.command()
 def main(
     headless: bool = typer.Option(False, "--headless/--headed", help="jalankan tanpa jendela browser"),
     resume: bool = typer.Option(False, "--resume/--fresh", help="lanjutkan batch dari index terakhir"),

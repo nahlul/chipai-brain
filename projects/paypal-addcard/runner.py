@@ -182,6 +182,7 @@ def run_single(
             account.email,
             account.password,
             run_id,
+            session.tempmail,
             step="login",
             attempts=settings.max_attempts,
             backoff=settings.retry_backoff,
@@ -224,33 +225,36 @@ def run_single(
 # ------------------------------------------------------------------ mode
 
 
-def run_manual(settings: Settings) -> int:
+def run_manual(
+    settings: Settings,
+    email: str = "",
+    password: str = "",
+    cc: str = "",
+    exp: str = "",
+    cvv: str = "",
+) -> int:
+    """Mode manual: email → password → cc → exp → cvv. Kode OTP dari @temptcode_bot."""
     run_id = new_run_id()
     print("\n── Data akun ──")
-    email = prompt.ask("Email PayPal: ")
-    password = prompt.ask_secret("Password PayPal: ")
-    temp_address = prompt.ask("Email temp mail: ")
-    if not EMAIL_RE.match(temp_address):
-        print("Email temp mail tidak valid.")
-        return 2
+    email = email or prompt.ask("Email PayPal: ")
+    password = password or prompt.ask_secret("Password PayPal: ")
 
     print("\n── Data kartu ──")
-    number = prompt.ask("Nomor kartu: ")
-    exp = prompt.ask("Kedaluwarsa (MM/YY): ")
-    cvv = prompt.ask_secret("CVV: ")
-    holder = prompt.ask("Nama di kartu (opsional): ")
+    number = cc or prompt.ask("Nomor kartu (CC): ")
+    exp = exp or prompt.ask("Kedaluwarsa (MM/YY): ")
+    cvv = cvv or prompt.ask_secret("CVV: ")
 
     try:
         account = validate_account(email, password)
-        card_data = validate_card(number, exp, cvv, holder)
+        card_data = validate_card(number, exp, cvv)
     except ValueError as exc:
         print(f"Input tidak valid: {exc}")
         return 2
 
     print("\n── Ringkasan ──")
-    print(f"Email    : {account.email}")
-    print(f"Temp mail: {temp_address}")
-    print(f"Kartu    : {mask_card(card_data.number)}  exp {card_data.exp}")
+    print(f"Email : {account.email}")
+    print(f"Kartu : {mask_card(card_data.number)}  exp {card_data.exp}")
+    print("Kode OTP diambil dari bot @temptcode_bot (otomatis).")
     if not prompt.confirm("Lanjut? (y/n): "):
         print("Dibatalkan.")
         return 0
