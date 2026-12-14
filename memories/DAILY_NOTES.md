@@ -501,3 +501,71 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPDN5dCmxiXigHxtQVAZNpRzB+RyUApo0QUFG67RyWiK
 - Fix di projects/tempmail-bot/bot.py: (1) error handler `on_error` — NetworkError/TimedOut cuma di-log warning, error lain log error; (2) `AIORateLimiter` di Application.builder (butuh paket aiolimiter).
 - venv Hermes tidak punya pip: install paket pakai `/root/.hermes/tools/python-3.14.9+.../bin/python3 -m pip install <pkg> --target <venv>/lib/python3.14/site-packages`.
 - Verifikasi: bot start, log `siap: 92 domain, 5000 nama`, 17x getUpdates tanpa traceback, sendMessage 200 (message_id 9). Commit 164d48f.
+
+## 2026-12-14 — 9router "Connection timeout - provider node too slow" (miawrouter.my.id)
+
+**Gejala:** Panel 9router (Add OpenAI Compatible) gagal Check dengan pesan
+"Connection timeout - provider node too slow", padahal curl dari host normal (1.3s, HTTP 200).
+
+**Diagnosis:**
+- App-nya 9router (decolua/9router), jalan di Docker `9router` (node:20-alpine), port 20128.
+  Base URL-nya = provider Hermes sendiri (`http://127.0.0.1:20128/v1`).
+- Pesan itu dari `src/app/api/provider-nodes/validate/route.js`:
+  `if (error.cause?.code === "ETIMEDOUT") return "Connection timeout - provider node too slow"`
+  Validasi memanggil `${baseUrl}/models` dengan fetch + timeout.
+- `miawrouter.my.id` punya A `38.45.71.152` DAN AAAA `64:ff9b::262d:4798` (NAT64).
+- Container Docker TIDAK punya IPv6 (hanya `::1`).
+- Node 20 `autoSelectFamily` (Happy Eyeballs, default ON) memilih IPv6 -> tanpa rute -> ETIMEDOUT 345ms.
+- Reproduksi: `docker exec 9router node -e 'fetch("https://miawrouter.my.id/v1/models")'` -> FAIL ETIMEDOUT.
+- `NODE_OPTIONS=--dns-result-order=ipv4first` (sudah ada di env) TIDAK cukup — autoselect mengabaikannya.
+
+**Fix terverifikasi:**
+- `--no-network-family-autoselection` -> OK 200 (1.3s). Ini flag yang benar.
+- Jalur aman tanpa recreate: tambah `38.45.71.152 miawrouter.my.id` ke `/etc/hosts` container.
+  -> models 200, chat/completions 200. Terbukti work.
+
+**Jebakan penting (JANGAN recreate container):**
+- `/usr/local/bin/9router` symlink ke `/usr/local/lib/node_modules/9router` — ada di WRITABLE LAYER,
+  bukan volume. Satu-satunya volume: `9router_9router_data -> /root/.9router`.
+- `docker compose up -d` / recreate = binary 9router HILANG = runtime Hermes mati.
+- Compose dikelola Portainer (`/data/compose/1/docker-compose.yml` tidak ada di host).
+- `docker restart` aman (writable layer dipertahankan), `docker rm`/recreate TIDAK.
+
+**Auto-heal:** `/root/scripts/fix-9router-hosts.sh` + cron `*/2 * * * *` — re-apply /etc/hosts
+kalau hilang. Kalau suatu hari container wajib di-recreate, tambahkan env
+`NODE_OPTIONS=--no-network-family-autoselection --dns-result-order=ipv4first` di stack Portainer.
+
+**Model miawrouter.my.id (9 model, key miaw-...c6437e), latency live:**
+gpt-6.3-astra 3.4s, gpt-6.2-astra 3.8s, deepseek-v4.1-flash-abliterated 5.2s,
+deepseek-uncensored 5.4s, deepseek-v4.1-flash 11.5s, gpt-6.2-sol 40.6s,
+gpt-6.1-terra 46.1s, gpt-6.1-sol 58.8s, glm-5.3-uncensored 502 @66s (node mati).
+
+## 2026-12-14 — tempmail-bot: fix ekstraksi kode OTP salah
+
+**Lokasi:** /root/chipai-brain/projects/tempmail-bot (systemd: tempmail-bot.service)
+**Gejala:** bot kirim kode yang salah; harusnya token tepat setelah "your verification code is".
+
+**Dua bug utama di tempmail.py lama:**
+1. `strip_html()` hanya membuang tag, isi `<style>`/`<script>`/komentar tetap jadi teks.
+   Angka CSS (`font-weight:600`, `font-size:14px`, `@media(max-width:2026px)`) dinilai sebagai kandidat kode.
+2. `_best_labelled()` memilih **kandidat terpanjang** dari semua kemunculan label, bukan yang
+   paling dekat dengan label. Ditambah `_FILLER` rakus 40 karakter.
+
+**Perbaikan (verifikasi 20/20 test lulus):**
+- `strip_html`: buang `<style>`, `<script>`, `<head>`, `<title>`, `<noscript>`, `<svg>`, XML,
+  komentar HTML, dan elemen `display:none`/`visibility:hidden` (preheader tersembunyi).
+- `_code_after_labels()`: pindai label berurutan, jendela 80 char, ambil token PERTAMA yang
+  celahnya bersih (regex `_GAP_RE`: spasi/tanda baca/kata sambung, maks 40 char). Bukan longest-wins.
+- `_code_near_reversed_label()`: tangani pola terbalik ("G-482913 is your Google verification code").
+- Fallback berurutan: big-font HTML → own-line → digit standalone → alnum XXX-XXX.
+- Test: `_test_extract.py` (20 kasus realistis: Google, Instagram, Shopee, Microsoft, CSS noise, preheader).
+- Debug: setiap mail disimpan ke `_samples/last.json` (gitignored) untuk tuning berikutnya.
+
+**Commit:** bfa4b62 di chipai-brain.
+
+## 2026-12-14 — paypal-addcard: bot pembaca kode Telegram Web
+- Telegram Web (versi K) pakai `div.input-field-input` (contenteditable), bukan `textarea`/`#editable-message-text`. Selector `tg_input`/`tg_messages` di data/selectors.json sudah diperbaiki.
+- `t.me/<bot>` = halaman preview; wajib klik tombol "START BOT" untuk masuk chat (kalau sudah login).
+- `open_code_bot` sekarang raise VerifyBlocked "Telegram Web belum login" bila kolom pesan tak ada, bukan lanjut buta.
+- Perintah baru `python main.py tg-login` (main.py, typer) untuk login sekali; sesi tersimpan di profil `.profile/`.
+- Tes: 14/14 lulus. Commit 9e13100.
