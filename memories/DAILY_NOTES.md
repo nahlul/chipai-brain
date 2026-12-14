@@ -569,3 +569,15 @@ gpt-6.1-terra 46.1s, gpt-6.1-sol 58.8s, glm-5.3-uncensored 502 @66s (node mati).
 - `open_code_bot` sekarang raise VerifyBlocked "Telegram Web belum login" bila kolom pesan tak ada, bukan lanjut buta.
 - Perintah baru `python main.py tg-login` (main.py, typer) untuk login sekali; sesi tersimpan di profil `.profile/`.
 - Tes: 14/14 lulus. Commit 9e13100.
+
+## 2026-12-14 — Backup menyeluruh sebelum install ulang AI
+
+- **Permintaan:** semua project + database dipastikan tersimpan di GitHub sebelum AI di-install ulang.
+- Repo `nahlul/project-seulamat-bush` (main @99fcf51) bersih dan sinkron dengan origin.
+- Repo `nahlul/chipai-brain` di-push (12 commit tertunda + perubahan paypal-addcard) → `main @20558de`.
+- Dibuat arsip terenkripsi `backups/chipai-vault-2026-12-14.tar.gz.enc` (AES-256-CBC, PBKDF2 200k):
+  dump PostgreSQL `mudik_db` (24 KB, 58 TOC), env semua project, docgen.db, checkins.db,
+  uploads Seulamat, admin token, config/auth/cron/skills/memories Hermes.
+- Password arsip: `/root/.chipai-vault-pass` (600) + diserahkan via chat; TIDAK di repo.
+- SHA-256 plaintext terverifikasi: `0719dccc...8f145a` (dekripsi ulang 549 entri, identik).
+- Catatan keamanan: kedua repo publik → tidak boleh ada `.env`, token, atau dump DB plaintext.
