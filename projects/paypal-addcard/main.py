@@ -14,6 +14,16 @@ from runner import run_manual, run_wordlist
 
 app = typer.Typer(add_completion=False, help="PayPal auto-flow: manual atau wordlist.")
 
+# Deteksi sesi Telegram Web yang benar-benar sudah login.
+# Jangan pakai hitungan `div.input-field-input`: layar login pun sudah punya 2
+# (pemilih negara + nomor telepon), jadi itu positif palsu.
+LOGGED_IN_JS = """() => {
+  const t = (document.body.innerText || '').toLowerCase();
+  if (t.includes('sign in to telegram')) return false;
+  const chat = document.querySelector('#column-left .chatlist, .chatlist, .chatlist-parts');
+  return Boolean(chat && document.querySelectorAll('.chatlist-chat').length > 0);
+}"""
+
 
 def ask_mode() -> str:
     print("\nMau isi manual atau sesuai wordlist?")
@@ -48,26 +58,49 @@ def add(
 
 
 @app.command()
-def tg_login() -> None:
-    """Login Telegram Web sekali (sesi disimpan di profil .profile)."""
-    from core import browser
+def tg_login(wait: bool = True, minutes: int = 10) -> None:
+    """Login Telegram Web sekali (sesi disimpan di profil .profile).
 
-    pw, browser_obj = browser.launch(headless=False)
-    ctx = browser_obj.new_context()
-    page = ctx.new_page()
-    page.goto("https://web.telegram.org/k/", wait_until="load", timeout=90000)
-    page.wait_for_timeout(8000)
-    print("\n── Login Telegram Web ──")
-    print("1. Di jendela browser: klik 'LOG IN BY PHONE NUMBER'.")
-    print("2. Isi nomor (+62...), kirim, lalu masukkan kode dari aplikasi Telegram.")
-    print("3. Tunggu sampai daftar chat muncul.")
-    prompt.ask("Tekan Enter di sini setelah chat Telegram terbuka… ")
-    page.wait_for_timeout(3000)
-    ok = page.locator("div.input-field-input").count() > 0
-    print("Sesi tersimpan di profil .profile." if ok else "Sesi belum aktif — ulangi bila perlu.")
-    ctx.close()
-    browser_obj.close()
-    pw.stop()
+    Jendela dibiarkan terbuka sampai kolom chat terdeteksi atau `minutes` habis.
+    """
+    from pathlib import Path
+
+    from playwright.sync_api import sync_playwright
+
+    profile = Path(__file__).resolve().parent / ".profile"
+    with sync_playwright() as pw:
+        ctx = pw.chromium.launch_persistent_context(
+            str(profile), headless=False, viewport={"width": 1366, "height": 850},
+            locale="en-US", timezone_id="Asia/Jakarta",
+            args=["--disable-blink-features=AutomationControlled", "--start-maximized",
+                  "--remote-debugging-port=9222"],
+        )
+        page = ctx.pages[0] if ctx.pages else ctx.new_page()
+        page.goto("https://web.telegram.org/k/", wait_until="load", timeout=90000)
+        page.wait_for_timeout(6000)
+        print("\n── Login Telegram Web ──")
+        print("1. Klik 'LOG IN BY PHONE NUMBER', isi nomor (+62...), kirim.")
+        print("2. Masukkan kode dari aplikasi Telegram.")
+        print(f"3. Tunggu sampai daftar chat muncul (maks {minutes} menit).")
+        if not wait:
+            print("(mode tanpa tunggu — jendela dibiarkan terbuka)")
+        ok = False
+        for i in range(minutes * 6):
+            page.wait_for_timeout(10000)
+            state = page.evaluate(LOGGED_IN_JS)
+            print(f"  t+{(i + 1) * 10}s | logged_in={state}")
+            if state:
+                print("Login terdeteksi, verifikasi stabilitas 30 detik…")
+                page.wait_for_timeout(30000)
+                if page.evaluate(LOGGED_IN_JS):
+                    ok = True
+                    break
+        if ok:
+            page.wait_for_timeout(5000)
+            print("Sesi tersimpan di profil .profile.")
+        else:
+            print("Sesi belum aktif — ulangi bila perlu.")
+        ctx.close()
 
 
 @app.command()
