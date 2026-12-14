@@ -3,7 +3,7 @@ from motor.motor_asyncio import AsyncIOMotorClient
 from pymongo.server_api import ServerApi
 from datetime import datetime, timezone
 
-MONGO_URL = "mongodb+srv://cirocina6_db_user:u4pvm6YqxWDCbWqX@cluster0.r2vm25i.mongodb.net/?retryWrites=true&w=majority"
+MONGO_URL = "mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/?retryWrites=true&w=majority"
 
 async def test():
     try:

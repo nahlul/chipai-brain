@@ -2,7 +2,7 @@
 
 File: `chipai-vault-2026-12-14.tar.gz.enc`
 Algoritma: AES-256-CBC + PBKDF2 (200.000 iterasi).
-SHA-256 plaintext (v2): `a8a9f2330798b760f67567e9b49b1b02734702f9ac2851439ceef2c78616b726`
+SHA-256 plaintext (v2): `58c591e0f3e12e0e9e06a157627769e8a1c1dac2aa7738487b95493256d22ec2`
 
 Password TIDAK disimpan di repo (repo ini publik). Password diserahkan langsung
 ke Yang Mulia Nahlul via chat dan disimpan di `/root/.chipai-vault-pass` (mode 600)
@@ -16,6 +16,7 @@ pada mesin lama.
 - `seulamat/backend.env`, `seulamat/uploads/`, `seulamat/storage/`, `seulamat/docs/`
 - `seulamat/admin-credentials`, `seulamat/dbpass`
 - `chipai/env/*` — .env Dishub (backend/frontend), paypal-addcard, tempmail-bot, admin token
+- `chipai/db/dishub-data/local_storage/` — gambar upload web Trans Koetaradja (news/gallery)
 - `chipai/db/*` — docgen.db, checkins.db, data halte Dishub, PDF/docgen assets
 - `env/hermes.env` — seluruh environment Hermes (API key provider, Telegram bot token)
 - `deploy/cloudflared/` — config tunnel, cert.pem, kredensial tunnel (seulamat/panel/node.chiphoster.com)
@@ -37,7 +38,7 @@ openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
   -out chipai-vault.tar.gz -pass pass:'<PASSWORD>'
 
 # cek integritas
-sha256sum chipai-vault.tar.gz   # harus a8a9f233...
+sha256sum chipai-vault.tar.gz   # harus 58c591e0...
 
 tar xzf chipai-vault.tar.gz -C /root/restore
 
@@ -80,3 +81,16 @@ node.chiphoster.com  -> 127.0.0.1:8080 (wings)
 - Dishub/docgen/consent-checkin tidak punya unit systemd aktif — dijalankan manual.
 - Layanan aktif: postgresql, mariadb, nginx, cloudflared, seulamat-backend, seulamat-web, tempmail-bot, redis, docker (portainer, 9router), pteroq, wings.
 - SSH key di `/root/.ssh/id_ed25519` = kunci push ke GitHub; tanpa ini reinstall tidak bisa `git push`.
+
+## Status database per project (audit final 2026-12-14)
+
+- **Seulamat Bush** — PostgreSQL `mudik_db`, dump v3 ada di vault (custom + SQL). AMAN.
+- **Otak Chip AI** — repo chipai-brain + memories/DAILY_NOTES.md, config, auth, skills, cron di vault. AMAN.
+- **Trans Koetaradja** — kode + JSON data halte/rute + gambar `local_storage` ada di repo & vault.
+  Tetapi **database MongoDB-nya tidak ada di mesin ini**: `mongod` tidak terpasang dan port 27017 kosong.
+  URI Atlas yang tercatat di `test_mongo.py` sudah mati (cluster `cluster0.r2vm25i.mongodb.net`
+  tidak resolve / sudah dihapus). Jadi data runtime Mongo (users, pesan, dsb) TIDAK bisa dipulihkan
+  dari mesin ini — hanya struktur + data statis yang tersimpan.
+- **Pterodactyl** — MariaDB `panel`, ada di vault.
+- Kredensial Atlas lama sudah diredaksi dari `test_mongo.py` (commit terpisah), tetapi masih ada
+  di riwayat git lama. Cluster sudah tidak aktif, jadi risiko rendah.

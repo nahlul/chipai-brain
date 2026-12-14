@@ -596,3 +596,11 @@ gpt-6.1-terra 46.1s, gpt-6.1-sol 58.8s, glm-5.3-uncensored 502 @66s (node mati).
 - Yang Mulia tanya kelengkapan; hasil audit menemukan yang belum masuk: SSH private key, state tailscale, DB MariaDB `panel` (Pterodactyl), panel/wings config, `/root/ptero-setup`, volume docker 9router (50M) & portainer, crontab + scripts.
 - Vault v3: 614 entri, 15 MB, SHA-256 `a8a9f233...6b726`, decrypt verified.
 - **Temuan penting:** MongoDB tidak terpasang di mesin ini → backend Dishub tidak bisa jalan sampai Mongo + data `trans_koetaradja` dipulihkan. Dishub/docgen/checkin juga tanpa systemd (manual).
+
+## 2026-12-14 (lanjutan 3) — Konfirmasi 3 database inti
+
+- **Seulamat**: Postgres `mudik_db` dump aman di vault.
+- **Otak/brains**: repo + memories + config/auth/skills/cron aman.
+- **Trans Koetaradja**: TIDAK ada database Mongo di mesin ini; URI Atlas di `test_mongo.py` sudah mati (cluster `cluster0.r2vm25i` DNS NXDOMAIN). Yang tersimpan hanya kode, JSON halte/rute, dan gambar `local_storage` (248K, kini masuk vault v4).
+- Kredensial Atlas diredaksi dari `test_mongo.py`; masih ada di riwayat git lama (repo publik) — cluster sudah tidak aktif.
+- Vault v4: 622 entri, 15 MB, SHA-256 `58c591e0...22ec2`, decrypt verified.
