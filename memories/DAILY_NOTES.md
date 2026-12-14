@@ -581,3 +581,12 @@ gpt-6.1-terra 46.1s, gpt-6.1-sol 58.8s, glm-5.3-uncensored 502 @66s (node mati).
 - Password arsip: `/root/.chipai-vault-pass` (600) + diserahkan via chat; TIDAK di repo.
 - SHA-256 plaintext terverifikasi: `0719dccc...8f145a` (dekripsi ulang 549 entri, identik).
 - Catatan keamanan: kedua repo publik → tidak boleh ada `.env`, token, atau dump DB plaintext.
+
+## 2026-12-14 (lanjutan) — Vault v2: semua .env + infrastruktur web live
+
+- Diklarifikasi Yang Mulia: "seulamat" = web **https://seulamat.chiphoster.com** (live di home server ini).
+- Topologi: Cloudflare Tunnel `22d2386b-...` → 127.0.0.1:4173 (`seulamat-web`, node serve.mjs) → 127.0.0.1:3100 (`seulamat-backend`, tsx) → PostgreSQL `mudik_db` (user `mudik_app`).
+- Vault v2 mencakup SEMUA env: seulamat backend, dishub backend(+bak)/frontend, paypal-addcard, tempmail-bot, `.hermes/.env`, admin token docgen & checkin.
+- Plus: dump PG `mudik_db` (custom + SQL), dist build live, uploads/storage, systemd unit, cloudflared config+cert+kredensial tunnel, daftar paket apt.
+- SHA-256 plaintext v2: `c9faf651...aa26d4` (560 entri, decrypt verified sama).
+- File: `backups/chipai-vault-2026-12-14.tar.gz.enc` @ commit `8458bcb`+.
