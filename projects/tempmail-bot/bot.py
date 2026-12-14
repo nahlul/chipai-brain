@@ -11,9 +11,11 @@ from __future__ import annotations
 
 import asyncio
 import html
+import json
 import logging
 import os
 import random
+import re
 import time
 from pathlib import Path
 
@@ -357,10 +359,20 @@ class Bot:
                         full = await self.api.get_email(mail["id"])
                     except Exception:
                         full = mail
+                    # Simpan mail terakhir untuk debugging ekstraksi
+                    # (body mentah: HTML + teks asli dari server).
+                    try:
+                        dump_dir = BASE_DIR / "_samples"
+                        dump_dir.mkdir(exist_ok=True)
+                        (dump_dir / "last.json").write_text(
+                            json.dumps(full, ensure_ascii=False, indent=2), encoding="utf-8"
+                        )
+                    except Exception:
+                        pass
                     code = extract_code(
                         full.get("subject", ""),
                         full.get("text_content") or "",
-                        strip_html(full.get("html_content") or ""),
+                        full.get("html_content") or "",
                     )
                     if code:
                         codes += 1
@@ -370,6 +382,20 @@ class Bot:
                             f"<b>Kode:</b> <code>{html.escape(code)}</code>\n"
                             f"<i>{html.escape(full.get('subject') or 'tanpa subjek')}</i>\n"
                             f"dari {html.escape(full.get('from_address') or '?')}",
+                            parse_mode=ParseMode.HTML,
+                        )
+                    else:
+                        # Kode tidak dikenali: kirim potongan body supaya bisa dibaca manual.
+                        snippet = strip_html(full.get("html_content") or "") or (
+                            full.get("text_content") or ""
+                        )
+                        snippet = re.sub(r"\s+", " ", snippet).strip()[:400]
+                        await self.app.bot.send_message(
+                            item.chat_id,
+                            "<b>Mail masuk, kode tidak dikenali.</b>\n"
+                            f"<i>{html.escape(full.get('subject') or 'tanpa subjek')}</i>\n"
+                            f"dari {html.escape(full.get('from_address') or '?')}\n\n"
+                            f"<blockquote>{html.escape(snippet) or '(body kosong)'}</blockquote>",
                             parse_mode=ParseMode.HTML,
                         )
 
