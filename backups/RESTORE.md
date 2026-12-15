@@ -2,7 +2,7 @@
 
 File: `chipai-vault-2026-12-14.tar.gz.enc`
 Algoritma: AES-256-CBC + PBKDF2 (200.000 iterasi).
-SHA-256 plaintext (v2): `58c591e0f3e12e0e9e06a157627769e8a1c1dac2aa7738487b95493256d22ec2`
+SHA-256 plaintext (v2): `eab5d09378d39f0e88de9116a64fbcd578b2c52146bf9303fab66d41653087f4`
 
 Password TIDAK disimpan di repo (repo ini publik). Password diserahkan langsung
 ke Yang Mulia Nahlul via chat dan disimpan di `/root/.chipai-vault-pass` (mode 600)
@@ -38,7 +38,7 @@ openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
   -out chipai-vault.tar.gz -pass pass:'<PASSWORD>'
 
 # cek integritas
-sha256sum chipai-vault.tar.gz   # harus 58c591e0...
+sha256sum chipai-vault.tar.gz   # harus eab5d093...
 
 tar xzf chipai-vault.tar.gz -C /root/restore
 
@@ -71,6 +71,7 @@ seulamat.chiphoster.com
               ->  PostgreSQL  mudik_db (user mudik_app)
 panel.chiphoster.com -> 127.0.0.1:80 (nginx/pterodactyl)
 node.chiphoster.com  -> 127.0.0.1:8080 (wings)
+9router.chiphoster.com -> 127.0.0.1:20128 (9router.service, npm global, dashboard + OpenAI-compatible API /v1)
 ```
 
 ## Temuan saat audit (2026-12-14)
@@ -94,3 +95,14 @@ node.chiphoster.com  -> 127.0.0.1:8080 (wings)
 - **Pterodactyl** — MariaDB `panel`, ada di vault.
 - Kredensial Atlas lama sudah diredaksi dari `test_mongo.py` (commit terpisah), tetapi masih ada
   di riwayat git lama. Cluster sudah tidak aktif, jadi risiko rendah.
+
+## 9Router (global install, 2026-12-15)
+
+- Docker container + volume lama DIHAPUS; sekarang jalan sebagai **systemd** `9router.service`
+  dengan binary global `/usr/bin/9router` (npm `9router@0.6.2`, butuh Node >= 20).
+- Data: `/root/.9router` (dotenv `db/data.sqlite`, `auth/cli-secret`, `jwt-secret`, model-catalog).
+- Unit: `deploy/systemd/9router.service`; log: `/var/log/9router.log`.
+- Expose: `https://9router.chiphoster.com` → tunnel → 127.0.0.1:20128.
+- Dipakai Hermes sebagai provider `http://127.0.0.1:20128/v1` (key_env
+  `HERMES_CUSTOM_127_0_0_1_20128_FE9AFA17_API_KEY`). Combo `hermes-chip` sudah diuji 200 OK.
+- Restore data: `tar xzf docker/9router_data.tar.gz -C /root/.9router` lalu `systemctl restart 9router`.

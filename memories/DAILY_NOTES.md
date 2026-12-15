@@ -604,3 +604,15 @@ gpt-6.1-terra 46.1s, gpt-6.1-sol 58.8s, glm-5.3-uncensored 502 @66s (node mati).
 - **Trans Koetaradja**: TIDAK ada database Mongo di mesin ini; URI Atlas di `test_mongo.py` sudah mati (cluster `cluster0.r2vm25i` DNS NXDOMAIN). Yang tersimpan hanya kode, JSON halte/rute, dan gambar `local_storage` (248K, kini masuk vault v4).
 - Kredensial Atlas diredaksi dari `test_mongo.py`; masih ada di riwayat git lama (repo publik) — cluster sudah tidak aktif.
 - Vault v4: 622 entri, 15 MB, SHA-256 `58c591e0...22ec2`, decrypt verified.
+
+## 2026-12-15 — 9Router: docker → global npm + tunnel
+
+- Perintah Yang Mulia: hapus 9router lama, install global, tunnel. Dieksekusi penuh.
+- Container `9router` + volume `9router_9router_data` dihapus (data sudah aman di vault).
+- `npm i -g 9router@latest` → `/usr/bin/9router` v0.6.2 (Node v25.9.0).
+- Unit baru `9router.service` (Restart=always, log `/var/log/9router.log`), data di `/root/.9router`.
+- Data lama (2 apiKeys, 1 combo `hermes-chip`, 2 providerConnections) di-restore dari vault → Hermes tidak kehilangan provider.
+- Tunnel: ingress `9router.chiphoster.com` → 127.0.0.1:20128, CNAME dibuat via `cloudflared tunnel route dns`; HTTPS 200.
+- Uji end-to-end: `/v1/models` 200, chat `hermes-chip` balas `ok`. Seulamat tetap 200 setelah restart cloudflared.
+- Cron `fix-9router-hosts.sh` dihapus (tidak relevan lagi, tidak ada container).
+- Vault v5: 623 entri, 12 MB, SHA-256 `eab5d093...087f4`.
