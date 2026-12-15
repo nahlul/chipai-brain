@@ -633,3 +633,29 @@ gpt-6.1-terra 46.1s, gpt-6.1-sol 58.8s, glm-5.3-uncensored 502 @66s (node mati).
 - Solusi: override token `--lg-*` jadi 0px blur/saturate 100% + solid, sembunyikan `lg-ambient`/`lg-blob`, semua permukaan solid #242424 border #3a3a3a radius 6px, palet Adwaita (#1b1b1b bg, #deddda teks, aksen GNOME #3584e4).
 - Hasil terukur: gradient 0, blur 0, box-shadow 0, warna transparan 0; kartu #242424 r6 b#3a3a3a; input #202020.
 - Cache Cloudflare: file di-hash tidak bisa dipurge tanpa token → pakai URL baru `chip-simple.css?b=<token>` yang disuntik ke 38 HTML prerender.
+
+## 2026-12-15 — Diagnosa error "HTTP 404: No active credentials for provider: openai-compatible-chat-0bd9bb38…" (Chip AI Telegram)
+- Gejala: sesi Hermes gagal setelah 3 attempt; Provider said: HTTP 404: No active credentials for provider: openai-compatible-chat-0bd9bb38-f371-4277-a675-fbf7e2106848.
+- Sumber error BUKAN Hermes, tapi 9router lokal (next-server pid :20128, cwd /usr/lib/node_modules/9router/app, DB /root/.9router/db/data.sqlite), yang juga diekspos sebagai https://9router.chiphoster.com.
+- Combo "hermes-chip" (tabel `combos`) = 3 model: oc-prod/deepseek-v4-flash-vision-exp, oc-prod/glm-5.3-flash, oc-prod/deepseek-v.4.1-flash-1017-uncensored. Semua prefix `oc-prod` → node openai-compatible BUAT-SIMPLE (buatsimpel.id). Connection MIAW (prefix oc-prod juga) isActive=0 → tidak ada failover.
+- Jadi satu-satunya upstream combo adalah BUAT-SIMPLE; saat key/connection-nya sedang tidak aktif (re-save/restart/limit), combo balas 404 → Hermes menyerah setelah retry.
+- Bukti: curl /v1/chat/completions dengan key .env → 200; usageHistory 20 request terakhir semua "ok"; updatedAt connection BUAT-SIMPLE = 01:34:38Z (bertepatan dengan error).
+- Perbaikan yang dipasang: `hermes config set fallback_providers '[{"provider":"miaw","model":"deepseek-v4.1-flash"},{"provider":"buatsimple","model":"deepseek-v4-flash-0731"}]'`; `hermes fallback check --live` → keduanya ready (2886ms / 1718ms).
+- Pelajaran: fallback chain Hermes default kosong; bila primary lewat 1 router/1 upstream, wajib isi fallback ke provider lain langsung (miaw/buatsimple) agar tidak single point of failure.
+- Catatan: `hermes fallback add` itu picker interaktif; set non-interaktif lewat `hermes config set fallback_providers '<json>'`.
+- AKAR MASALAH SEBENARNYA (12-14): errors.log.1 memuat 40 baris "Token quota exceeded (25058495/25000000 tokens for daily window)" + 96 baris error connection 0bd9bb38. Jadi upstream BUAT-SIMPLE kehabisan kuota harian 25 juta token → connection di-cooldown → combo hermes-chip balas 404 "No active credentials" untuk SEMUA request.
+- Tambahan perbaikan: `hermes config set agent.api_max_retries 1` (fast failover ke fallback, sesuai saran komentar config saat pakai fallback chain).
+- Verifikasi: 6/6 curl ke https://9router.chiphoster.com/v1/chat/completions balas 200; `hermes fallback check --live` dua entry ready (2886ms, 1718ms). Fallback_providers dibaca ulang dari disk per turn (gateway/run_config_loaders.py: "mid-uptime fallback_providers edits apply without a restart") → tidak perlu restart gateway.
+- Klasifikasi error 404 di Hermes = model_not_found, should_fallback=True (agent/error_classifier.py:946) → chain benar-benar dipakai saat 404 ini muncul lagi.
+
+## 2026-12-15 — MIAW "unlimited" TIDAK bisa jadi primary agent (mitos)
+- Klaim: token miawrouter unlimited tanpa batas. Token memang tak dibatasi, TAPI endpoint miaw MENJATUHKAN field `tools`.
+- Uji langsung payload Hermes asli (18 tools, 43KB, diambil via echo server lokal :9099, `hermes chat -Q --provider custom --base-url http://127.0.0.1:9099/v1`):
+  - miaw/claude-haiku-5-5 → tool_calls NONE (balas teks `read_file("/root/.hermes/install_id")`)
+  - miaw/glm-5.3-flash → NONE; miaw/deepseek-v4.1-flash-abliterated → NONE; 1/5/9 tools pun tetap NONE
+  - buatsimpel/deepseek-v4-flash-0731 → tool_calls YES read_file (patokan benar)
+- Skema tool sederhana bikinan tangan 1 tool → miaw YES tool_calls. Jadi miaw hanya jalan dengan skema tool minimal; dengan skema Hermes (nested/$schema) gagal.
+- Bukti tambahan di loop Hermes: `hermes chat --provider miaw -m glm-5.3-flash` saat diminta baca /root/.hermes/install_id menjawab "GLM_5.3_Flash" (halusinasi), haiku-5-5 bilang "tidak punya akses file". Artinya agent turn akan mengarang hasil → berbahaya.
+- Kesimpulan: fallback chain TIDAK boleh pakai miaw. Final: primary 9router (hermes-chip → buatsimpel) + fallback `buatsimple/deepseek-v4-flash-0731` (verified live 1586ms, tools OK).
+- Risiko sisa: satu akun buatsimpel, kuota 25 juta token/hari. Solusi nyata = tambah key/akun tool-capable kedua di 9router sebagai member combo.
+- Teknik berguna: echo server python lokal (http.server) untuk menangkap payload request Hermes (n_tools, tool_choice, stream, ukuran) — ada di /root/.hermes/cache/scratch/echo_srv.py.
