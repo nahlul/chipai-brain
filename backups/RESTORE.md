@@ -2,9 +2,9 @@
 
 ## Arsip aktif (v4)
 
-File: `chipai-vault-2026-12-15.tar.gz.enc` — **28,0 MB**, 628 entri
+File: `chipai-vault-2026-12-15.tar.gz.enc` — **28,6 MB**, 680 entri
 Algoritma: AES-256-CBC + PBKDF2 (200.000 iterasi)
-SHA-256 plaintext: `fda36b1c345f9144e615dfd187bea615d5db0a7228cb07528aca99692f501548`
+SHA-256 plaintext: `dd99a9b42c1d23b2d70b9e8e49dd027db864ec6e9da348b2b9e78bfe87c83f52`
 
 Snapshot **15 Des 2026** — diambil sesudah migrasi 9router ke systemd dan sesudah
 fallback chain Hermes dipasang. Ini baseline yang benar untuk reinstall.
@@ -43,7 +43,9 @@ kedua. **Jangan** dipakai untuk restore Hermes: `config.yaml` di v3 masih menunj
 - `deploy/mariadb/panel.sql` — dump database panel Pterodactyl
 - `deploy/packages-installed.txt` — daftar paket apt
 - `deploy/versions.txt` — node v26.12.1, npm 12.2.2, python 3.14.9, psql 14.25, 9router 0.6.2
-- `deploy/listening-ports.txt`, `crontab/root.crontab`
+- `deploy/pterodactyl/` — panel `.env`, wings `config.yml`, skrip ptero-setup, credentials
+- `docker/portainer_data.tar.gz`, `docker/inspect.json` (arsip lama, referensi)
+- `deploy/listening-ports.txt`, `crontab/root.crontab`, `scripts/root-scripts/`
 
 ### Auth
 - `auth/ssh/` — private key ed25519 + config (wajib untuk `git push` setelah reinstall)
@@ -51,11 +53,12 @@ kedua. **Jangan** dipakai untuk restore Hermes: `config.yaml` di v3 masih menunj
 
 ### Aplikasi
 - `seulamat/db/mudik_db.dump` (custom) + `mudik_db.sql` — 122 Kendaraan, 61 Rute, 4 User
-- `seulamat/backend.env`, `admin-credentials`, `uploads/`, `storage/`, `docs/`, `build/dist/`
+- `seulamat/backend.env`, `admin-credentials`, `dbpass`, `uploads/`, `storage/`, `docs/`, `build/dist/`
 - `chipai/env/` — `dishub-backend.env`, `dishub-frontend.env`, `paypal-addcard.env`,
   `tempmail-bot.env`, `checkin.admin_token`, `docgen.admin_token`
 - `chipai/db/dishub-data/local_storage/` — gambar upload Trans Koetaradja
-- `chipai/db/` — `docgen.db`, `checkins.db`, `data_halte_dishub.json`
+- `chipai/db/` — `docgen.db`, `checkins.db`, `data_halte_dishub.json`, `logos/`, `pdfs/`, `photos/`,
+  `selectors.json`, `temp_mail.json`, `tempmail-last.json`
 
 ## Yang TIDAK ada di arsip
 
@@ -73,7 +76,7 @@ openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
   -in chipai-vault-2026-12-15.tar.gz.enc \
   -out chipai-vault.tar.gz -pass pass:"<password dari /root/.chipai-vault-pass>"
 
-# 2. cek integritas — harus fda36b1c345f9144
+# 2. cek integritas — harus dd99a9b42c1d23b2
 sha256sum chipai-vault.tar.gz
 
 # 3. ekstrak
