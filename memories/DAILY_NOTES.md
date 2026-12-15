@@ -616,3 +616,12 @@ gpt-6.1-terra 46.1s, gpt-6.1-sol 58.8s, glm-5.3-uncensored 502 @66s (node mati).
 - Uji end-to-end: `/v1/models` 200, chat `hermes-chip` balas `ok`. Seulamat tetap 200 setelah restart cloudflared.
 - Cron `fix-9router-hosts.sh` dihapus (tidak relevan lagi, tidak ada container).
 - Vault v5: 623 entri, 12 MB, SHA-256 `eab5d093...087f4`.
+
+## 2026-12-15 — Tema minimalis 9router
+
+- Keluhan Yang Mulia: dashboard 9router "terlalu heboh". Solusi: override CSS, bukan rebuild.
+- Token `--color-brand-*` diganti indigo kalem (#6366f1), bg #0f1011, kartu flat tanpa shadow/blur.
+- Ornamen `lg-blob` (blob gradient di halaman login) disembunyikan; gradient/glow/backdrop-blur/animasi dekoratif dimatikan.
+- Mekanisme: `app/public/chip-simple.css` + `<link ...?v=2>` disuntik ke 38 file HTML prerender di `.next-cli-build/server`. URL baru dipakai supaya tidak kena cache Cloudflare.
+- Script re-apply: `tools/9router-theme/apply.sh` (jalankan setelah upgrade npm 9router, karena build tertimpa).
+- Verifikasi: computed body bg #0f1011, gradient terlihat 0, accent #6366f1, HTTP 200 lewat tunnel.
