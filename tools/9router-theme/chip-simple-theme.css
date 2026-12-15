@@ -1,97 +1,60 @@
 /* ============================================================
-   chip-simple-theme — override minimalis (dipasang Chip AI)
-   Tujuan: netral, flat, tanpa gradient/glow/blur, radius konsisten
+   chip-flat-linux — tema datar ala desktop Linux (Adwaita/GNOME)
+   Versi 2: TANPA kaca, TANPA gradient, TANPA glow, TANPA blur.
+   Semua permukaan solid. Radius 6px. Aksen biru GNOME.
    ============================================================ */
 
 :root,
 .dark {
-  /* aksen tunggal: indigo kalem, bukan oranye menyala */
-  --color-brand-50: #eef1ff;
-  --color-brand-100: #e0e5ff;
-  --color-brand-200: #c7cfff;
-  --color-brand-300: #a5b2fc;
-  --color-brand-400: #7f90f7;
-  --color-brand-500: #6366f1;
-  --color-brand-600: #5b5dde;
-  --color-brand-700: #4b4ec4;
-  --color-brand-800: #3d409e;
-  --color-brand-900: #2f3178;
-  --color-primary: #6366f1;
-  --color-primary-hover: #4f46e5;
+  --color-brand-50: #1c2b3d;
+  --color-brand-100: #1e3a5f;
+  --color-brand-200: #1c4a7c;
+  --color-brand-300: #1a5f9e;
+  --color-brand-400: #2a7cc7;
+  --color-brand-500: #3584e4;
+  --color-brand-600: #3584e4;
+  --color-brand-700: #2f76cd;
+  --color-brand-800: #2968b5;
+  --color-brand-900: #235a9c;
+  --color-primary: #3584e4;
+  --color-primary-hover: #2f76cd;
 
-  --color-bg: #0f1011;
-  --color-bg-alt: #141517;
-  --color-surface: #17181a;
-  --color-surface-2: #ffffff0d;
-  --color-surface-3: #ffffff14;
-  --color-sidebar: #131416f2;
-  --color-border: #ffffff14;
-  --color-border-subtle: #ffffff0a;
-  --color-text: #e7e8ea;
-  --color-text-main: #e7e8ea;
-  --color-text-muted: #9aa0a6;
-  --color-text-subtle: #71767c;
-  --color-danger: #e06c75;
-  --color-success: #4caf7d;
-  --color-warning: #d0a35c;
-  --color-info: #6c8ce0;
+  --color-bg: #1b1b1b;
+  --color-bg-alt: #202020;
+  --color-surface: #242424;
+  --color-surface-2: #2a2a2a;
+  --color-surface-3: #303030;
+  --color-sidebar: #1e1e1e;
+  --color-border: #363636;
+  --color-border-subtle: #2d2d2d;
+  --color-text: #deddda;
+  --color-text-main: #deddda;
+  --color-text-muted: #9a9996;
+  --color-text-subtle: #77767b;
+  --color-danger: #e01b24;
+  --color-success: #26a269;
+  --color-warning: #e5a50a;
+  --color-info: #3584e4;
 }
 
 html {
   color-scheme: dark;
+  font-size: 14px;
 }
 
-/* 1. buang semua gradient latar */
-[class*="bg-gradient"],
-[class*="bg-linear"] {
+body {
   background-image: none !important;
+  text-shadow: none !important;
 }
 
-/* 2. buang blur / kaca */
-[class*="backdrop-blur"] {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  background-color: var(--color-surface) !important;
-}
-
-/* 3. buang glow & bayangan */
-[class*="shadow"],
-[style*="box-shadow"] {
-  box-shadow: none !important;
-  filter: none !important;
-}
-
-/* 4. radius seragam */
-[class*="rounded-3xl"] { border-radius: 12px !important; }
-[class*="rounded-2xl"] { border-radius: 10px !important; }
-[class*="rounded-xl"]  { border-radius: 8px !important; }
-
-/* 5. matikan animasi dekoratif (spinner tetap jalan) */
-[class*="animate-pulse"],
-[class*="animate-ping"] {
-  animation: none !important;
-}
-
-/* 6. tipografi lebih tenang */
-h1, h2, h3 {
-  letter-spacing: -0.011em;
-  font-weight: 600;
-}
-
-/* 7. garis pemisah tipis, bukan bayangan */
-[class*="border"] {
-  border-color: var(--color-border);
-}
-
-/* 8. buang ornamen dekoratif (blob, orb, glow, aurora, noise) */
+/* 1. gradient & ilustrasi latar: mati total */
+[class*="bg-gradient"],
+[class*="bg-linear"],
 [class*="blob"],
-[class*="-orb"],
-[class*="orb-"],
-[class*="glow"],
+[class*="orb"],
 [class*="aurora"],
-[class*="noise"],
-[class*="lg-stage"]::before,
-[class*="lg-stage"]::after {
+[class*="glow"],
+[class*="noise"] {
   background-image: none !important;
   filter: none !important;
 }
@@ -102,10 +65,194 @@ h1, h2, h3 {
   display: none !important;
 }
 
-/* 9. permukaan kartu: garis tipis, tanpa bayangan */
+/* 2. kaca / blur / transparansi: jadi solid */
+[class*="backdrop-blur"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background-color: var(--color-surface) !important;
+  opacity: 1 !important;
+}
+
+/* 3. hilangkan bayangan & efek kaca di semua kartu/panel */
+[class*="shadow"],
 [class*="lg-surface"],
 [class*="card"],
-[class*="panel"] {
+[class*="panel"],
+[style*="box-shadow"] {
   box-shadow: none !important;
   background-image: none !important;
+  backdrop-filter: none !important;
+}
+
+/* 4. sudut tajam khas GTK/Adwaita */
+[class*="rounded-3xl"] { border-radius: 8px !important; }
+[class*="rounded-2xl"] { border-radius: 6px !important; }
+[class*="rounded-xl"]  { border-radius: 6px !important; }
+[class*="rounded-lg"]  { border-radius: 5px !important; }
+[class*="rounded-full"] { border-radius: 999px !important; }
+
+/* 5. animasi dekoratif mati, spinner tetap hidup */
+[class*="animate-pulse"],
+[class*="animate-ping"],
+[class*="animate-bounce"] {
+  animation: none !important;
+}
+
+/* 6. transisi pendek saja, biar tidak terasa "berat" */
+*,
+*::before,
+*::after {
+  transition-duration: 80ms !important;
+  transition-timing-function: linear !important;
+  text-shadow: none !important;
+  filter: none !important;
+}
+
+/* 7. tipografi datar, ukuran rapat ala aplikasi desktop */
+h1 { font-size: 1.45rem; font-weight: 600; letter-spacing: -0.01em; }
+h2 { font-size: 1.2rem;  font-weight: 600; letter-spacing: -0.005em; }
+h3 { font-size: 1.02rem; font-weight: 600; }
+h1, h2, h3, h4 { text-wrap: balance; }
+
+/* 8. garis pemisah tipis, bukan bayangan */
+[class*="border"] {
+  border-color: var(--color-border);
+}
+
+/* 9. tabel & list: bergaris, tanpa zebra bergradien */
+table { border-collapse: collapse; }
+tr:hover > * { background-color: var(--color-surface-2) !important; }
+
+/* 10. tombol: solid, tanpa bayangan */
+button,
+[role="button"],
+a[class*="bg-"] {
+  box-shadow: none !important;
+  background-image: none !important;
+}
+
+/* ============================================================
+   11. KLG (kaca) design-system: netralkan tokennya dari akar
+   ============================================================ */
+:root,
+.dark {
+  --lg-blur: 0px;
+  --lg-blur-strong: 0px;
+  --lg-brightness: 1;
+  --lg-saturate: 100%;
+  --lg-tint: #242424;
+  --lg-surface-tint: #242424;
+  --lg-surface-2-tint: #2a2a2a;
+  --lg-pane-tint: #242424;
+  --lg-pane-flow-tint: #242424;
+  --lg-inset-bg: #202020;
+  --lg-inset-rim: none;
+  --lg-border: #363636;
+  --lg-border-strong: #3f3f3f;
+  --lg-edge: #363636;
+  --lg-rim-top: transparent;
+  --lg-rim-bottom: transparent;
+  --lg-rim-side: transparent;
+  --lg-shadow: none;
+  --lg-shadow-lift: none;
+  --lg-glow: transparent;
+  --lg-ease-spring: linear;
+}
+
+/* 12. elemen dekoratif & permukaan kaca */
+.lg-ambient,
+.lg-blob,
+.lg-blob-1,
+.lg-blob-2,
+.lg-blob-3 {
+  display: none !important;
+}
+
+.lg-stage,
+.lg-app-shell {
+  background-image: none !important;
+  background-color: var(--color-bg) !important;
+  box-shadow: none !important;
+  transition: none !important;
+}
+
+.lg-glass,
+.lg-glass-clear,
+.lg-glass-strong,
+.lg-surface,
+.lg-pane,
+.lg-menu,
+.lg-toast,
+.lg-scrim {
+  background-image: none !important;
+  background-color: var(--color-surface) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  border-radius: 6px !important;
+}
+
+.lg-glass-clear,
+.lg-scrim {
+  background-color: rgba(0, 0, 0, 0.6) !important;
+}
+
+.lg-elevated,
+.lg-inset {
+  box-shadow: none !important;
+  background-image: none !important;
+}
+
+.lg-inset {
+  background-color: var(--color-bg-alt) !important;
+}
+
+.lg-nav-active,
+.lg-segment-active {
+  background-color: var(--color-surface-3) !important;
+  box-shadow: none !important;
+}
+
+.lg-materialize {
+  animation: none !important;
+}
+
+.lg-interactive {
+  transition: background-color 80ms linear !important;
+}
+
+/* 13. terakhir: matikan gradient di mana pun, termasuk stage */
+[class*="lg-"] {
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* 14. garis tepi yang kelihatan di tema gelap (khas GTK) */
+.lg-surface,
+.lg-glass,
+.lg-glass-strong,
+.lg-pane,
+.lg-menu,
+.lg-toast,
+.lg-stage {
+  border: 1px solid #3a3a3a !important;
+}
+
+.lg-inset,
+input,
+textarea,
+select {
+  background-color: #202020 !important;
+  border: 1px solid #3a3a3a !important;
+  color: var(--color-text) !important;
+  box-shadow: none !important;
+}
+
+input:focus,
+textarea:focus,
+select:focus,
+button:focus-visible {
+  outline: 2px solid var(--color-primary) !important;
+  outline-offset: 1px !important;
 }

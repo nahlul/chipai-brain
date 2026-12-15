@@ -625,3 +625,11 @@ gpt-6.1-terra 46.1s, gpt-6.1-sol 58.8s, glm-5.3-uncensored 502 @66s (node mati).
 - Mekanisme: `app/public/chip-simple.css` + `<link ...?v=2>` disuntik ke 38 file HTML prerender di `.next-cli-build/server`. URL baru dipakai supaya tidak kena cache Cloudflare.
 - Script re-apply: `tools/9router-theme/apply.sh` (jalankan setelah upgrade npm 9router, karena build tertimpa).
 - Verifikasi: computed body bg #0f1011, gradient terlihat 0, accent #6366f1, HTTP 200 lewat tunnel.
+
+## 2026-12-15 — Revisi tema 9router: kaca Mac → datar ala Linux
+
+- Keluhan lanjutan: tema v1 masih "berat/kaca mac". Revisi jadi flat GTK/Adwaita.
+- Akar masalah: design system internal 9router kelas `lg-*` (lg-glass, lg-surface, lg-stage, lg-ambient, lg-toast) + token `--lg-blur/-saturate/-tint/-shadow`.
+- Solusi: override token `--lg-*` jadi 0px blur/saturate 100% + solid, sembunyikan `lg-ambient`/`lg-blob`, semua permukaan solid #242424 border #3a3a3a radius 6px, palet Adwaita (#1b1b1b bg, #deddda teks, aksen GNOME #3584e4).
+- Hasil terukur: gradient 0, blur 0, box-shadow 0, warna transparan 0; kartu #242424 r6 b#3a3a3a; input #202020.
+- Cache Cloudflare: file di-hash tidak bisa dipurge tanpa token → pakai URL baru `chip-simple.css?b=<token>` yang disuntik ke 38 HTML prerender.
