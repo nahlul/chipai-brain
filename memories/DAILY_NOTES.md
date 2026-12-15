@@ -659,3 +659,12 @@ gpt-6.1-terra 46.1s, gpt-6.1-sol 58.8s, glm-5.3-uncensored 502 @66s (node mati).
 - Kesimpulan: fallback chain TIDAK boleh pakai miaw. Final: primary 9router (hermes-chip → buatsimpel) + fallback `buatsimple/deepseek-v4-flash-0731` (verified live 1586ms, tools OK).
 - Risiko sisa: satu akun buatsimpel, kuota 25 juta token/hari. Solusi nyata = tambah key/akun tool-capable kedua di 9router sebagai member combo.
 - Teknik berguna: echo server python lokal (http.server) untuk menangkap payload request Hermes (n_tools, tool_choice, stream, ukuran) — ada di /root/.hermes/cache/scratch/echo_srv.py.
+
+## 2026-12-15 — Rencana pisah repo: chipai-brain (otak) vs chipai-projects (project)
+- Permintaan Yang Mulia: simpan semuanya di GitHub, pisahkan antara project dan otak/brain.
+- Isi `chipai-brain` saat ini tercampur: `project-dishub-baru/` (403 file tracked, 6,4 MB), `projects/` (81 file tracked, 641 MB di disk), `output/` (17 MB dokumen), plus `hermes-backup/` (4,6 MB) & `memories/`.
+- Repo baru `chipai-projects` sudah disiapkan LOKAL di `/root/.hermes/cache/scratch/repo-split` — commit `059c4df`, 573 file, 31 MB: `project-dishub-baru/`, `consent-checkin/`, `docgen/`, `docgen-desktop/`, `paypal-addcard/`, `tempmail-bot/`, `docs-output/` (laporan PKL, PPTX seminar, diagram, screenshot), berkas lepasan dishub, README + .gitignore ketat.
+- Verifikasi: 0 file `.env` / token / `local_storage` / `venv` / `node_modules` ikut masuk (`git ls-files | grep` bersih).
+- BLOKIR: belum bisa push — SSH key `chipai-agent@nahlul` hanya Deploy Key untuk `chipai-brain`; tidak ada PAT di sistem, `.env` Hermes, `auth.json`, maupun vault; `gh` CLI tidak terpasang. `git ls-remote chipai-projects` → "Repository not found".
+- Langkah menunggu Yang Mulia: buat repo `chipai-projects` (Private) di GitHub + tambah Deploy Key yang sama / kirim Fine-grained PAT (scope repo) agar bisa buat repo & push sendiri ke depan.
+- Pelajaran: `gh` CLI tidak ada di mesin ini; `ssh -T git@github.com` → "Hi nahlul!" membuktikan key terpasang sebagai deploy key akun, bukan PAT — deploy key tidak bisa membuat repo via API.
