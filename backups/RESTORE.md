@@ -1,108 +1,145 @@
 # Chipai Vault — arsip cadangan terenkripsi
 
-File: `chipai-vault-2026-12-14.tar.gz.enc`
-Algoritma: AES-256-CBC + PBKDF2 (200.000 iterasi).
-SHA-256 plaintext (v2): `eab5d09378d39f0e88de9116a64fbcd578b2c52146bf9303fab66d41653087f4`
+## Arsip aktif (v4)
 
-Password TIDAK disimpan di repo (repo ini publik). Password diserahkan langsung
-ke Yang Mulia Nahlul via chat dan disimpan di `/root/.chipai-vault-pass` (mode 600)
-pada mesin lama.
+File: `chipai-vault-2026-12-15.tar.gz.enc` — **28,0 MB**, 628 entri
+Algoritma: AES-256-CBC + PBKDF2 (200.000 iterasi)
+SHA-256 plaintext: `fda36b1c345f9144e615dfd187bea615d5db0a7228cb07528aca99692f501548`
 
-## Isi arsip
+Snapshot **15 Des 2026** — diambil sesudah migrasi 9router ke systemd dan sesudah
+fallback chain Hermes dipasang. Ini baseline yang benar untuk reinstall.
 
-- `seulamat/db/mudik_db.dump` — PostgreSQL custom dump DB Seulamat Bush (58 TOC entries)
-- `seulamat/db/mudik_db.sql` — dump SQL polos sebagai cadangan kedua
-- `seulamat/build/dist/` — hasil build frontend yang sedang disajikan seulamat.chiphoster.com
-- `seulamat/backend.env`, `seulamat/uploads/`, `seulamat/storage/`, `seulamat/docs/`
-- `seulamat/admin-credentials`, `seulamat/dbpass`
-- `chipai/env/*` — .env Dishub (backend/frontend), paypal-addcard, tempmail-bot, admin token
-- `chipai/db/dishub-data/local_storage/` — gambar upload web Trans Koetaradja (news/gallery)
-- `chipai/db/*` — docgen.db, checkins.db, data halte Dishub, PDF/docgen assets
-- `env/hermes.env` — seluruh environment Hermes (API key provider, Telegram bot token)
-- `deploy/cloudflared/` — config tunnel, cert.pem, kredensial tunnel (seulamat/panel/node.chiphoster.com)
-- `deploy/systemd/` — unit seulamat-backend, seulamat-web, tempmail-bot, cloudflared
-- `deploy/packages-installed.txt` — daftar paket apt terpasang
-- `auth/ssh/` — private key ed25519 + config SSH (wajib untuk push/pull repo setelah reinstall)
-- `auth/tailscale/` — state tailscaled + profil node
+Password TIDAK disimpan di repo. Ada di `/root/.chipai-vault-pass` (mode 600).
+**Simpan juga di luar mesin** — tanpa password itu arsip 28 MB ini tidak berguna.
+
+Arsip lama `chipai-vault-2026-12-14.tar.gz.enc` (v3) tetap disimpan sebagai cadangan
+kedua. **Jangan** dipakai untuk restore Hermes: `config.yaml` di v3 masih menunjuk
+`buatsimpel.id` langsung dan belum punya `fallback_providers` maupun `api_max_retries`.
+
+## Isi arsip v4
+
+### Hermes (otak)
+- `hermes/config.yaml` — default model `hermes-chip`, base_url `https://9router.chiphoster.com/v1`,
+  `api_max_retries: 1`, `fallback_providers: [buatsimple/deepseek-v4-flash-0731]`, provider `ada`
+- `hermes/auth.json` — provider credentials + credential pool (9router, miaw, buatsimple, ada)
+- `env/hermes.env` — seluruh environment Hermes (termasuk
+  `HERMES_CUSTOM_9ROUTER_CHIPHOSTER_COM_1B20A2BB_API_KEY`,
+  `HERMES_CUSTOM_BUATSIMPEL_ID_745BBE52_API_KEY`, `TELEGRAM_BOT_TOKEN`)
+- `hermes/state.db` — database Hermes (sesi, FTS, index memory) 57 MB
+- `hermes/sessions/` — transkrip percakapan mentah
+- `hermes/cron/`, `hermes/skills/`, `hermes/memories/`, `hermes/install.sh`
+
+### 9Router
+- `9router/data.tar.gz` — isi `/root/.9router` tanpa `runtime/node_modules` & `logs`:
+  `db/data.sqlite` (combo `hermes-chip`, koneksi BUAT-SIMPLE + VVIP-MIAW, 2 API key),
+  `auth/cli-secret`, `jwt-secret`, `machine-id`, `model-catalog*.json`
+- `deploy/systemd/9router.service` — unit systemd, npm global, listen :20128
+
+### Deploy / server
+- `deploy/cloudflared/` — `config.yml`, `cert.pem`, tunnel credentials (`.json`)
+- `deploy/systemd/` — seulamat-backend, seulamat-web, tempmail-bot, cloudflared,
+  cloudflared-update, pteroq, 9router
+- `deploy/nginx/pterodactyl.conf`
 - `deploy/mariadb/panel.sql` — dump database panel Pterodactyl
-- `deploy/pterodactyl/` — panel `.env`, wings `config.yml`, skrip ptero-setup, `/var/lib/pterodactyl`
-- `docker/9router_data.tar.gz`, `docker/portainer_data.tar.gz`, `docker/inspect.json`
-- `crontab/root.crontab`, `scripts/root-scripts/`
-- `hermes/` — config.yaml, auth.json, cron, skills, memories (DAILY_NOTES.md), install.sh
+- `deploy/packages-installed.txt` — daftar paket apt
+- `deploy/versions.txt` — node v26.12.1, npm 12.2.2, python 3.14.9, psql 14.25, 9router 0.6.2
+- `deploy/listening-ports.txt`, `crontab/root.crontab`
+
+### Auth
+- `auth/ssh/` — private key ed25519 + config (wajib untuk `git push` setelah reinstall)
+- `auth/tailscale/tailscaled.state`
+
+### Aplikasi
+- `seulamat/db/mudik_db.dump` (custom) + `mudik_db.sql` — 122 Kendaraan, 61 Rute, 4 User
+- `seulamat/backend.env`, `admin-credentials`, `uploads/`, `storage/`, `docs/`, `build/dist/`
+- `chipai/env/` — `dishub-backend.env`, `dishub-frontend.env`, `paypal-addcard.env`,
+  `tempmail-bot.env`, `checkin.admin_token`, `docgen.admin_token`
+- `chipai/db/dishub-data/local_storage/` — gambar upload Trans Koetaradja
+- `chipai/db/` — `docgen.db`, `checkins.db`, `data_halte_dishub.json`
+
+## Yang TIDAK ada di arsip
+
+- `node_modules/`, `venv/`, `__pycache__` — install ulang dari lockfile / requirements.txt.
+- Data MongoDB `trans_koetaradja` — **mongod tidak terpasang di mesin ini**; data runtime
+  Mongo (user, pesan, bus_routes live) tidak bisa dipulihkan dari sini, hanya kode + JSON statis.
+  Kalau nanti pindah ke home server, ambil dump Mongo dari sana.
+- `/opt`, `/var/lib/pterodactyl` — panel sudah tidak dipakai aktif.
 
 ## Cara restore
 
 ```bash
+# 1. dekripsi
 openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
-  -in chipai-vault-2026-12-14.tar.gz.enc \
-  -out chipai-vault.tar.gz -pass pass:'<PASSWORD>'
+  -in chipai-vault-2026-12-15.tar.gz.enc \
+  -out chipai-vault.tar.gz -pass pass:"<password dari /root/.chipai-vault-pass>"
 
-# cek integritas
-sha256sum chipai-vault.tar.gz   # harus eab5d093...
+# 2. cek integritas — harus fda36b1c345f9144
+sha256sum chipai-vault.tar.gz
 
+# 3. ekstrak
+rm -rf /root/restore && mkdir -p /root/restore
 tar xzf chipai-vault.tar.gz -C /root/restore
 
-# database Seulamat
+# 4. kode sumber
+git clone git@github.com:nahlul/chipai-brain.git /root/chipai-brain
+git clone git@github.com:nahlul/project-seulamat-bush.git /root/project-seulamat-bush
+# project Dishub & lainnya: repo chipai-projects (bila sudah dibuat)
+```
+
+### Restore Hermes
+
+```bash
+cp /root/restore/auth/ssh/{id_ed25519,id_ed25519.pub,config,known_hosts} /root/.ssh/
+chmod 600 /root/.ssh/id_ed25519
+cp /root/restore/env/hermes.env /root/.hermes/.env
+cp /root/restore/hermes/{config.yaml,auth.json,state.db} /root/.hermes/
+cp -a /root/restore/hermes/{cron,skills,memories,sessions} /root/.hermes/
+bash /root/restore/hermes/install.sh     # atau installer resmi Hermes
+```
+
+Password vault sendiri (`/root/.chipai-vault-pass`) **tidak** ada di dalam arsip.
+Catat di luar mesin sebelum wipe.
+
+### Restore 9Router
+
+```bash
+npm i -g 9router@0.6.2                       # butuh Node >= 20
+mkdir -p /root/.9router
+tar xzf /root/restore/9router/data.tar.gz -C /root
+cp /root/restore/deploy/systemd/9router.service /etc/systemd/system/
+systemctl daemon-reload && systemctl enable --now 9router
+# cek: curl -s localhost:20128/v1/models -H "Authorization: Bearer <apiKey>"
+```
+
+### Restore database
+
+```bash
 sudo -u postgres createdb mudik_db
 sudo -u postgres pg_restore -d mudik_db /root/restore/seulamat/db/mudik_db.dump
 
-# env
-cp /root/restore/seulamat/backend.env /root/project-seulamat-bush/backend/.env
+mysql panel < /root/restore/deploy/mariadb/panel.sql   # kalau panel dipakai lagi
 ```
 
-Kode sumber (clone ulang):
-- `git clone git@github.com:nahlul/chipai-brain.git`
-- `git clone git@github.com:nahlul/project-seulamat-bush.git`
-
-## Post-restore
-
-1. `npm install` di backend & frontend Seulamat, lalu `npx prisma generate` (jika pakai Prisma), `npm run build`.
-2. `systemctl enable --now postgresql seulamat-backend`.
-3. Dishub: buat venv backend, `pip install -r requirements.txt`, isi `.env`, jalankan uvicorn :8001 dan frontend :3000.
-4. Salin `hermes/config.yaml` + `auth.json` ke `/root/.hermes/`, lalu jalankan `install.sh`.
-
-## Topologi live (dicatat 2026-12-14)
+## Topologi live (dicatat 2026-12-15)
 
 ```
-seulamat.chiphoster.com
-  Cloudflare  ->  cloudflared tunnel (22d2386b-...)
-              ->  127.0.0.1:4173  seulamat-web.service (node serve.mjs, DIST_DIR=frontend/dist)
-              ->  127.0.0.1:3100  seulamat-backend.service (tsx src/server.ts)
-              ->  PostgreSQL  mudik_db (user mudik_app)
-panel.chiphoster.com -> 127.0.0.1:80 (nginx/pterodactyl)
-node.chiphoster.com  -> 127.0.0.1:8080 (wings)
-9router.chiphoster.com -> 127.0.0.1:20128 (9router.service, npm global, dashboard + OpenAI-compatible API /v1)
+9router.chiphoster.com  -> cloudflared tunnel -> 127.0.0.1:20128 (9router.service)
+                          provider utama Hermes (combo hermes-chip)
+seulamat.chiphoster.com -> cloudflared tunnel -> 127.0.0.1:4173 (seulamat-web.service)
+                                              -> 127.0.0.1:3100 (seulamat-backend.service)
+                                              -> PostgreSQL mudik_db (user mudik_app)
+panel.chiphoster.com    -> 127.0.0.1:80  (nginx / pterodactyl)
+node.chiphoster.com     -> 127.0.0.1:8080 (wings)
+checkin.chiphoster.com  -> consent-checkin (app :8085, unit consent-checkin.service)
 ```
 
-## Temuan saat audit (2026-12-14)
+## Catatan penting reinstall
 
-- **MongoDB tidak terpasang / tidak berjalan** di mesin ini (`mongod` tidak ada, port 27017 kosong).
-  Artinya backend Dishub (`MONGO_URL=mongodb://127.0.0.1:27017`) belum bisa hidup sampai MongoDB
-  + data `trans_koetaradja` dipulihkan dari mesin lain. Tidak ada data Mongo yang bisa dibackup dari sini.
-- Dishub/docgen/consent-checkin tidak punya unit systemd aktif — dijalankan manual.
-- Layanan aktif: postgresql, mariadb, nginx, cloudflared, seulamat-backend, seulamat-web, tempmail-bot, redis, docker (portainer, 9router), pteroq, wings.
-- SSH key di `/root/.ssh/id_ed25519` = kunci push ke GitHub; tanpa ini reinstall tidak bisa `git push`.
-
-## Status database per project (audit final 2026-12-14)
-
-- **Seulamat Bush** — PostgreSQL `mudik_db`, dump v3 ada di vault (custom + SQL). AMAN.
-- **Otak Chip AI** — repo chipai-brain + memories/DAILY_NOTES.md, config, auth, skills, cron di vault. AMAN.
-- **Trans Koetaradja** — kode + JSON data halte/rute + gambar `local_storage` ada di repo & vault.
-  Tetapi **database MongoDB-nya tidak ada di mesin ini**: `mongod` tidak terpasang dan port 27017 kosong.
-  URI Atlas yang tercatat di `test_mongo.py` sudah mati (cluster `cluster0.r2vm25i.mongodb.net`
-  tidak resolve / sudah dihapus). Jadi data runtime Mongo (users, pesan, dsb) TIDAK bisa dipulihkan
-  dari mesin ini — hanya struktur + data statis yang tersimpan.
-- **Pterodactyl** — MariaDB `panel`, ada di vault.
-- Kredensial Atlas lama sudah diredaksi dari `test_mongo.py` (commit terpisah), tetapi masih ada
-  di riwayat git lama. Cluster sudah tidak aktif, jadi risiko rendah.
-
-## 9Router (global install, 2026-12-15)
-
-- Docker container + volume lama DIHAPUS; sekarang jalan sebagai **systemd** `9router.service`
-  dengan binary global `/usr/bin/9router` (npm `9router@0.6.2`, butuh Node >= 20).
-- Data: `/root/.9router` (dotenv `db/data.sqlite`, `auth/cli-secret`, `jwt-secret`, model-catalog).
-- Unit: `deploy/systemd/9router.service`; log: `/var/log/9router.log`.
-- Expose: `https://9router.chiphoster.com` → tunnel → 127.0.0.1:20128.
-- Dipakai Hermes sebagai provider `http://127.0.0.1:20128/v1` (key_env
-  `HERMES_CUSTOM_127_0_0_1_20128_FE9AFA17_API_KEY`). Combo `hermes-chip` sudah diuji 200 OK.
-- Restore data: `tar xzf docker/9router_data.tar.gz -C /root/.9router` lalu `systemctl restart 9router`.
+- **Jangan** pakai miaw sebagai primary/fallback agent: endpoint miaw membuang field `tools`,
+  agent jadi berhalusinasi. Hanya buatsimpel/9router yang tool-calling-nya benar.
+- Combo 9router bergantung pada satu akun buatsimpel (kuota 25 juta token/hari). Saat kuota
+  habis, Hermes failover ke `buatsimple` langsung — tetap akun yang sama. Solusi permanen:
+  tambah connection tool-capable kedua sebagai member combo.
+- `fallback_providers` dibaca ulang dari disk tiap turn; edit `config.yaml` tidak perlu restart gateway.
+- SSH key `/root/.ssh/id_ed25519` = Deploy Key hanya untuk `chipai-brain`. Untuk repo baru
+  (`chipai-projects`) perlu ditambahkan sebagai deploy key di repo itu, atau ganti dengan PAT.
