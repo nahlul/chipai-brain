@@ -668,3 +668,14 @@ gpt-6.1-terra 46.1s, gpt-6.1-sol 58.8s, glm-5.3-uncensored 502 @66s (node mati).
 - BLOKIR: belum bisa push — SSH key `chipai-agent@nahlul` hanya Deploy Key untuk `chipai-brain`; tidak ada PAT di sistem, `.env` Hermes, `auth.json`, maupun vault; `gh` CLI tidak terpasang. `git ls-remote chipai-projects` → "Repository not found".
 - Langkah menunggu Yang Mulia: buat repo `chipai-projects` (Private) di GitHub + tambah Deploy Key yang sama / kirim Fine-grained PAT (scope repo) agar bisa buat repo & push sendiri ke depan.
 - Pelajaran: `gh` CLI tidak ada di mesin ini; `ssh -T git@github.com` → "Hi nahlul!" membuktikan key terpasang sebagai deploy key akun, bukan PAT — deploy key tidak bisa membuat repo via API.
+
+## 2026-12-15 — Vault v4 dibuat: baseline reinstall Hermes + 9router
+- Permintaan Yang Mulia: pastikan Hermes & 9router aman kalau dihapus lalu diinstall ulang.
+- Temuan: vault v3 (14 Des) BASI — config.yaml masih `deepseek-v4-flash-0731` + base_url `buatsimpel.id` langsung tanpa fallback_providers/api_max_retries; env lama belum punya `HERMES_CUSTOM_9ROUTER_CHIPHOSTER_COM_1B20A2BB_API_KEY` (ditambah 00:23, sesudah snapshot).
+- Vault v4: `backups/chipai-vault-2026-12-15.tar.gz.enc`, 28,6 MB, 680 entri, SHA-256 plaintext `dd99a9b42c1d23b2d70b9e8e49dd027db864ec6e9da348b2b9e78bfe87c83f52`, AES-256-CBC PBKDF2 200k.
+- Isi baru: hermes/config.yaml (9router + fallback + api_max_retries 1 + provider ada), auth.json, env/hermes.env, state.db 57 MB (via sqlite backup API), sessions/ (61 file), 9router/data.tar.gz (db.sqlite combo hermes-chip + 2 connection + 2 API key, cli-secret, jwt-secret, machine-id, model-catalog), versi runtime, dpkg selections, crontab, listening ports.
+- Digabung dari v3: seulamat (dump mudik_db baru: 122 Kendaraan/61 Rute/4 User, build dist, uploads, storage, docs, dbpass, admin-credentials), deploy (cloudflared, systemd, nginx, pterodactyl, mariadb panel.sql), auth (ssh ed25519, tailscaled.state), chipai (env dishub/paypal/tempmail + admin token, db dishub local_storage, docgen.db, checkins.db, pdfs/logos/photos), docker portainer.
+- Verifikasi: dekripsi roundtrip OK, sha256 cocok, 680 entri, semua komponen kunci ada. Repo chipai-brain commit `a74a0d6` sudah di-push.
+- Staging plaintext di scratch (`vault_build`, `vault_v2`, `v41`, `ALL_ENV_2026-12-14.txt`) DIHAPUS setelah arsip terverifikasi.
+- Blokir tetap: password vault hanya di `/root/.chipai-vault-pass` — wajib disalin ke luar mesin sebelum wipe. Repo `chipai-projects` belum ada di GitHub (deploy key terbatas ke chipai-brain).
+- Pelajaran: sebelum reinstall, selalu bandingkan config/env LIVE vs isi vault (diff 14 baris + key env baru), jangan asumsikan snapshot terakhir masih valid.
