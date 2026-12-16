@@ -1,58 +1,99 @@
-# PayPal Bot
+# PayPal Add Card — CLI laptop
 
-Bot Telegram untuk tambah kartu PayPal. Semua jalan di server (Chromium headless), tidak perlu PC nyala.
-Alur: email → password → kartu → OTP (dibaca otomatis dari bot Telegram) → tambah kartu di PayPal → lapor status.
+Tool untuk tambah kartu di akun PayPal, dijalankan **di laptop kamu** dengan browser terlihat.
+Kode OTP diisi tangan sendiri — tool tidak membaca bot, tidak butuh API key, tidak butuh server.
 
-```
-engine/       engine browser (patchright) — login, verify, card, baca OTP
-worker.py     antrian job + OTP temp-mail + sesi Telegram
-db.py         SQLite: jobs, events, keys, settings
-bot.py        bot Telegram (fitur identik)
-```
+## Alur
 
-## Pasang
+1. Tool tanya: **manual** atau **wordlist**
+2. Email dikirim ke bot `@temptcode_bot` di Telegram Web, ditunggu sampai bot membalas
+   *"menunggu informasi alamat email"* — artinya bot siap menangkap kode
+3. Browser dibuka ke `paypal.com`, email + password diisi otomatis
+4. Di halaman verifikasi, tool memilih **"Get an email"**
+5. Browser **dibiarkan terbuka**. Kamu ambil kode dari Telegram, paste sendiri di halaman PayPal
+6. Begitu beranda akun terbuka, tool lanjut: menu **Kartu → Tambah kartu** → isi nomor,
+   exp, CVV, alamat → simpan
+7. Status tiap akun dicetak di terminal; di akhir ada rekap akun mana yang berhasil
+   (juga disimpan di `logs/rekap-*.txt`)
 
-```bash
-bash setup.sh        # venv, dependensi, chromium, .env
-./runner.sh          # atau: systemctl start paypal-botweb-bot
-```
+## Pasang (sekali)
 
-Isi `.env`: `BOT_TOKEN` (dari @BotFather). `BOT_ADMIN_IDS` kosong = bot bisa dipakai siapa saja;
-isi dengan ID Telegram untuk membatasinya.
-
-## Perintah bot
-
-`/start` menu · `/tambah` tambah kartu · `/mail` alamat temp-mail · `/kode` pantau OTP ·
-`/qr` kirim QR Telegram · `/jobs` riwayat · `/batal` hentikan.
-
-## Telegram (OTP)
-
-Kode OTP dibaca dari chat bot `@temptcode_bot` lewat Telegram Web, jadi sesi harus login dulu:
-
-1. Dashboard → **Buat QR** (atau bot → `/qr`), lalu scan: Telegram → Settings → Devices → Add Device.
-2. Sesi disimpan di `data/tg_profile` dan dipakai bot maupun web.
-3. Job yang dikirim sebelum login akan berstatus `NEED_TELEGRAM`, bukan gagal.
-
-## Bot Telegram
-
-`/start` menu, `/tambah` alur tambah kartu, `/mail` alamat temp-mail, `/kode` pantau OTP,
-`/qr` kirim QR Telegram, `/jobs` riwayat. Batasi pemakai dengan `BOT_ADMIN_IDS=123,456`.
-
-## Status job
-
-`QUEUED` → `RUNNING` → `SUCCESS` / `FAILED` / `VERIFY_BLOCKED` / `NEED_TELEGRAM`.
-Password, nomor kartu, dan CVV dihapus dari DB begitu job selesai (disimpan hanya `card_last4`).
-
-## Deploy
+Butuh **Python 3.10+** dan **Google Chrome** terpasang di laptop.
 
 ```bash
-systemctl enable --now paypal-botweb-bot     # bot.py
+bash setup.sh          # Linux/macOS
+python -m venv .venv && .venv\Scripts\pip install -r requirements.txt   # Windows
 ```
 
-Tidak ada web/API lagi — kontrol penuh lewat bot Telegram.
+Kalau Chrome tidak ada, tool otomatis memakai Chromium bawaan patchright
+(`python -m patchright install chromium`).
 
-## OTP
+## Menjalankan
 
-Kalau email akun memakai domain temp-mail (`api-mail.ftstoresz.com`), kode dibaca langsung
-lewat API inbox — tanpa Telegram Web, tanpa QR. Untuk email lain (Gmail dll) OTP tetap
-butuh sesi Telegram Web (`data/tg_profile`), set `PAYPAL_OTP_VIA=telegram`.
+```bash
+python cli.py                       # Linux/macOS
+jalan.bat                           # Windows: dobel-klik
+```
+
+Pilihan cepat:
+
+```bash
+python cli.py --mode manual                  # langsung isi satu akun
+python cli.py --mode wordlist                # pakai wordlist.txt
+python cli.py --mode wordlist --file lain.txt
+python cli.py --code-timeout 1800            # batas tunggu paste kode (detik)
+python cli.py --keep-telegram                # jendela Telegram tidak ditutup
+```
+
+## Format wordlist
+
+Satu file (`wordlist.txt`), dua blok dipisah pagar `---`.
+Blok atas: email (satu per baris). Blok bawah: data kartu, urutannya sama dengan email.
+
+```
+email1@gmail.com
+email2@gmail.com
+
+---
+
+password1|4111111111111111|12/29|123|NAMA SATU
+password2|5555444433332222|01/28|456|NAMA DUA
+```
+
+- Kolom kartu: `password | nomor | exp | cvv` — nama pemilik opsional
+- `password` boleh dikosongkan (`|4111111111111111|12/29|123`) kalau tidak dipakai
+- Format satu baris juga masih diterima: `email|password|cc|exp|cvv`
+- Baris diawali `#` = komentar, diabaikan
+
+Kalau jumlah email dan data kartu tidak sama, tool memberi tahu dan hanya memakai pasangan
+yang lengkap.
+
+## Login Telegram (sekali saja)
+
+Saat pertama jalan, jendela Telegram Web terbuka dan kemungkinan minta login:
+scan QR pakai HP (Telegram → Settings → Devices → Link Desktop), lalu tekan Enter di terminal.
+Sesi disimpan di `data/tg_profile`, jadi berikutnya tidak perlu scan lagi.
+
+## Struktur
+
+```
+cli.py                  program utama (menu, status, rekap)
+engine/                 mesin browser: login, verify, kartu, alamat, baca bot
+  flows/login.py        isi email + password
+  flows/verify.py       pilih "Get an email"
+  flows/card.py         menu kartu → form → submit
+  flows/code_bot.py     kirim email ke @temptcode_bot
+  flows/address.py      isi alamat billing (data di data/addresses_id.jsonl)
+wordlist.txt            daftar akun
+logs/                   rekap + log
+screenshots/            bukti kalau ada langkah gagal
+```
+
+## Catatan
+
+- Satu akun diproses sampai selesai sebelum akun berikutnya (jeda 8–18 detik), karena
+  kode OTP harus di-paste manual satu per satu.
+- Kalau PayPal menampilkan captcha/diblokir, akun ditandai `GAGAL` dan screenshot disimpan.
+- Kartu & password tidak ditulis ke log; yang dicatat hanya 4 digit terakhir.
+- Isi folder lama (`bot.py`, `worker.py`, `db.py`, `runner.sh`) adalah versi server yang
+  dipakai bot Telegram; tidak dipakai oleh `cli.py`.

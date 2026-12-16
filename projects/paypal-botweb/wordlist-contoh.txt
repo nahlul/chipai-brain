@@ -1,0 +1,13 @@
+# ---- BLOK EMAIL (satu email per baris) ----
+email1@gmail.com
+email2@gmail.com
+email3@gmail.com
+
+# ---- PAGAR ----
+---
+
+# ---- BLOK KARTU (urutan sama dengan email di atas) ----
+# format: password|nomor_kartu|exp|cvv   (boleh tambah |nama_pemilik)
+password1|4111111111111111|12/29|123|NAMA SATU
+password2|5555444433332222|01/28|456|NAMA DUA
+password3|4000111122223333|08/27|789
