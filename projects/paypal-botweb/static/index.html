@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PayPal Bot-Web</title>
+<style>
+  :root{--bg:#0b0f14;--card:#131a23;--line:#1f2a37;--txt:#e6edf3;--muted:#8b98a5;--acc:#2f81f7;--ok:#2ea043;--warn:#d29922;--err:#f85149}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--txt)}
+  header{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#0b0f14ee;backdrop-filter:blur(6px);z-index:5}
+  header h1{font-size:16px;margin:0;font-weight:600}
+  .pill{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+  main{max-width:1080px;margin:0 auto;padding:20px;display:grid;gap:16px;grid-template-columns:1fr 1fr}
+  @media(max-width:860px){main{grid-template-columns:1fr}}
+  section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  section h2{font-size:14px;margin:0 0 12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+  input,select{width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:#0d141c;color:var(--txt);font:inherit}
+  input:focus{outline:2px solid #2f81f755;border-color:var(--acc)}
+  button{cursor:pointer;border:1px solid var(--line);background:#1b2530;color:var(--txt);padding:9px 14px;border-radius:8px;font:inherit}
+  button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+  button.ghost{background:transparent}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .ok{color:var(--ok)}.warn{color:var(--warn)}.err{color:var(--err)}.muted{color:var(--muted)}
+  pre{background:#0d141c;border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;max-height:220px;font-size:12.5px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:12px}
+  code{font-size:12.5px;background:#0d141c;padding:1px 5px;border-radius:5px}
+  #qr{width:208px;height:208px;image-rendering:pixelated;border-radius:8px;border:1px solid var(--line);background:#fff}
+  .full{grid-column:1/-1}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>PayPal Bot-Web</h1>
+  <span class="pill" id="tgState">telegram: ?</span>
+  <span class="pill" id="whoami">belum login</span>
+  <span style="flex:1"></span>
+  <input id="apiKey" placeholder="API key (pk_...)" style="max-width:320px">
+  <button class="primary" id="saveKey">Simpan</button>
+</header>
+
+<main>
+  <section>
+    <h2>Konek Telegram</h2>
+    <p class="muted" style="margin:0 0 10px">Bot pembaca kode OTP butuh sesi Telegram Web. Scan QR sekali, sesi tersimpan di server.</p>
+    <div class="row">
+      <button class="primary" id="tgConnect">Buat QR</button>
+      <button class="ghost" id="tgRefresh">Cek status</button>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <img id="qr" alt="QR Telegram" class="hide">
+      <div class="muted" id="tgMsg" style="max-width:280px"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Temp-Mail</h2>
+    <div class="row"><button class="primary" id="newMail">Buat alamat</button></div>
+    <div id="mailBox" class="hide" style="margin-top:12px">
+      <code id="mailAddr"></code>
+      <div class="row" style="margin-top:10px">
+        <button id="checkCode">Ambil kode OTP</button>
+        <span class="muted" id="codeResult"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="full">
+    <h2>Tambah Kartu</h2>
+    <form id="jobForm" style="display:grid;gap:2px;grid-template-columns:1fr 1fr">
+      <div><label>Email PayPal</label><input name="email" required autocomplete="off"></div>
+      <div><label>Password</label><input name="password" type="password" required autocomplete="off"></div>
+      <div><label>Nomor kartu</label><input name="cc" required inputmode="numeric" placeholder="4111 1111 1111 1111"></div>
+      <div><label>Exp (MM/YY)</label><input name="exp" required placeholder="12/29"></div>
+      <div><label>CVV</label><input name="cvv" required inputmode="numeric"></div>
+      <div><label>Nama pemilik (opsional)</label><input name="holder"></div>
+      <div class="full row" style="margin-top:12px">
+        <button class="primary" type="submit">Jalankan</button>
+        <span class="muted" id="jobMsg"></span>
+      </div>
+    </form>
+    <pre id="jobDetail" class="hide"></pre>
+  </section>
+
+  <section class="full">
+    <h2>Riwayat Job</h2>
+    <div class="row"><button id="refreshJobs">Muat ulang</button><span class="muted" id="jobsMsg"></span></div>
+    <div style="overflow:auto;margin-top:10px">
+      <table>
+        <thead><tr><th>Waktu</th><th>Email</th><th>Kartu</th><th>Status</th><th>Step</th><th>Catatan</th><th></th></tr></thead>
+        <tbody id="jobsBody"><tr><td colspan="7" class="muted">belum ada data</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const getKey = () => localStorage.getItem('pk') || '';
+$('#apiKey').value = getKey();
+
+function setWho(txt, cls) { $('#whoami').textContent = txt; $('#whoami').className = 'pill ' + (cls || ''); }
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, {
+    ...opts,
+    headers: { 'Content-Type': 'application/json', 'X-API-Key': getKey(), ...(opts.headers || {}) },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || res.statusText);
+  return data;
+}
+
+$('#saveKey').onclick = async () => {
+  localStorage.setItem('pk', $('#apiKey').value.trim());
+  await me();
+};
+
+async function me() {
+  if (!getKey()) return setWho('belum login', 'warn');
+  try {
+    const u = await api('/api/me');
+    setWho(`${u.name} (${u.role})`, 'ok');
+    refreshJobs();
+    tgStatus();
+  } catch (e) { setWho('key salah', 'err'); }
+}
+
+async function tgStatus() {
+  if (!getKey()) return;
+  try {
+    const s = await api('/api/telegram/status');
+    $('#tgState').textContent = 'telegram: ' + s.state;
+    $('#tgState').className = 'pill ' + (s.state === 'connected' ? 'ok' : s.state === 'error' ? 'err' : 'warn');
+    $('#tgMsg').textContent = s.message || '';
+    if (s.qr_exists && s.state !== 'connected') {
+      $('#qr').src = '/tg/qr.png?t=' + Date.now();
+      $('#qr').classList.remove('hide');
+    } else {
+      $('#qr').classList.add('hide');
+    }
+  } catch (e) {}
+}
+
+$('#tgConnect').onclick = async () => {
+  $('#tgMsg').textContent = 'membuat QR…';
+  try { await api('/api/telegram/connect?minutes=10', { method: 'POST' }); } catch (e) { $('#tgMsg').textContent = e.message; }
+  setTimeout(tgStatus, 20000);
+};
+$('#tgRefresh').onclick = tgStatus;
+
+$('#newMail').onclick = async () => {
+  try {
+    const d = await api('/api/tempmail/new', { method: 'POST' });
+    $('#mailAddr').textContent = d.email;
+    $('#mailBox').classList.remove('hide');
+  } catch (e) { alert(e.message); }
+};
+
+$('#checkCode').onclick = async () => {
+  const addr = $('#mailAddr').textContent;
+  $('#codeResult').textContent = 'memantau…';
+  try {
+    const d = await api(`/api/tempmail/${encodeURIComponent(addr)}/code?timeout=90`);
+    $('#codeResult').textContent = d.found ? 'kode: ' + d.code : 'tidak ada kode';
+  } catch (e) { $('#codeResult').textContent = e.message; }
+};
+
+$('#jobForm').onsubmit = async (ev) => {
+  ev.preventDefault();
+  const f = new FormData(ev.target);
+  const body = Object.fromEntries(f.entries());
+  $('#jobMsg').textContent = 'mengirim…';
+  try {
+    const d = await api('/api/jobs', { method: 'POST', body: JSON.stringify(body) });
+    $('#jobMsg').textContent = 'job ' + d.id + ' masuk antrean';
+    watchJob(d.id);
+    refreshJobs();
+  } catch (e) { $('#jobMsg').textContent = e.message; }
+};
+
+async function watchJob(id) {
+  const box = $('#jobDetail');
+  box.classList.remove('hide');
+  for (let i = 0; i < 240; i++) {
+    try {
+      const j = await api('/api/jobs/' + id);
+      const lines = j.events.map(e => `[${e.step}] ${e.status}: ${e.detail}`).join('\n');
+      box.textContent = `${j.status} · step ${j.step} · ${j.reason || '-'}\n\n${lines}`;
+      if (['SUCCESS', 'FAILED', 'VERIFY_BLOCKED', 'NEED_TELEGRAM', 'CANCELLED'].includes(j.status)) { refreshJobs(); return; }
+    } catch (e) { box.textContent = e.message; return; }
+    await new Promise(r => setTimeout(r, 4000));
+  }
+}
+
+async function refreshJobs() {
+  if (!getKey()) return;
+  try {
+    const d = await api('/api/jobs?limit=25');
+    const rows = d.jobs.map(j => `<tr>
+      <td class="muted">${new Date(j.created * 1000).toLocaleString()}</td>
+      <td><code>${j.email}</code></td>
+      <td>****${j.card_last4 || '----'}</td>
+      <td class="${j.status === 'SUCCESS' ? 'ok' : j.status === 'FAILED' ? 'err' : 'warn'}">${j.status}</td>
+      <td class="muted">${j.step}</td>
+      <td class="muted">${(j.reason || '-').slice(0, 70)}</td>
+      <td><button class="ghost" onclick="watchJob('${j.id}')">detail</button></td>
+    </tr>`).join('');
+    $('#jobsBody').innerHTML = rows || '<tr><td colspan="7" class="muted">belum ada data</td></tr>';
+    $('#jobsMsg').textContent = d.count + ' job';
+  } catch (e) { $('#jobsMsg').textContent = e.message; }
+}
+$('#refreshJobs').onclick = refreshJobs;
+
+me();
+setInterval(() => { if (getKey()) { tgStatus(); } }, 30000);
+</script>
+</body>
+</html>

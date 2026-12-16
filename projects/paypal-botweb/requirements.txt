@@ -1,0 +1,8 @@
+fastapi>=0.110
+uvicorn[standard]>=0.27
+pydantic>=2.5
+patchright>=1.49
+loguru>=0.7
+python-dotenv>=1.0
+httpx>=0.27
+python-telegram-bot>=21.0

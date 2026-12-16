@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+data/app.db*
+data/.agent_key
+data/tg_profile/
+data/tg_qr.png
+logs/
+screenshots/
+.env
