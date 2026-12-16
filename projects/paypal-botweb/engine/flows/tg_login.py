@@ -76,6 +76,17 @@ def show_qr(page: Any, settings: Settings, path: Path | None = None) -> str:
         return ""
 
 
+def capture_qr(page: Any, path: Path | None = None) -> str:
+    """Ambil ulang gambar QR (token Telegram berganti tiap ~30 detik)."""
+    target = path or (PROJECT_ROOT / "data" / "tg_qr.png")
+    try:
+        page.locator("canvas").nth(2).screenshot(path=str(target))
+        return str(target)
+    except Exception as exc:  # noqa: BLE001
+        log("tg", f"gagal ambil QR: {exc}", status="warn")
+        return ""
+
+
 def login_flow(page: Any, settings: Settings, minutes: int = 10) -> bool:
     """Buka Telegram Web, tampilkan QR, tunggu user scan sampai login terdeteksi."""
     open_web(page, settings)

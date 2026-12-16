@@ -1,61 +1,29 @@
-# PayPal Bot-Web
+# PayPal Bot
 
-Satu engine, dua antarmuka: **bot Telegram** dan **website (FastAPI + dashboard)**, fitur sama.
+Bot Telegram untuk tambah kartu PayPal. Semua jalan di server (Chromium headless), tidak perlu PC nyala.
 Alur: email → password → kartu → OTP (dibaca otomatis dari bot Telegram) → tambah kartu di PayPal → lapor status.
 
 ```
 engine/       engine browser (patchright) — login, verify, card, baca OTP
-worker.py     antrian job + sesi Telegram + temp-mail (dipakai bot & web)
+worker.py     antrian job + OTP temp-mail + sesi Telegram
 db.py         SQLite: jobs, events, keys, settings
-app.py        FastAPI + API key + dashboard
 bot.py        bot Telegram (fitur identik)
-static/       dashboard
 ```
 
 ## Pasang
 
 ```bash
-bash setup.sh          # venv, dependensi, chromium, .env, API key admin
-./runner.sh web 8099   # dashboard + API  → http://127.0.0.1:8099
-./runner.sh bot        # bot telegram (butuh BOT_TOKEN di .env)
+bash setup.sh        # venv, dependensi, chromium, .env
+./runner.sh          # atau: systemctl start paypal-botweb-bot
 ```
 
-`setup.sh` mencetak API key admin sekali. Kalau terlewat: `cat data/.agent_key`.
+Isi `.env`: `BOT_TOKEN` (dari @BotFather). `BOT_ADMIN_IDS` kosong = bot bisa dipakai siapa saja;
+isi dengan ID Telegram untuk membatasinya.
 
-## API key
+## Perintah bot
 
-Semua endpoint (kecuali `/health` dan `/`) butuh key:
-
-```bash
-curl -H "X-API-Key: pk_..." https://paypal.chiphoster.com/api/me
-# atau ?key=pk_...
-```
-
-Key admin (`AGENT_API_KEY` di `.env`, atau `data/.agent_key` bila kosong) bisa membuat,
-menonaktifkan, dan menghapus key lain. Key biasa hanya melihat job miliknya sendiri.
-
-| Method | Path | Fungsi |
-|---|---|---|
-| GET | `/health` | status (tanpa key) |
-| GET | `/api/me` | identitas key |
-| POST | `/api/jobs` | kirim job tambah kartu |
-| GET | `/api/jobs` | daftar job |
-| GET | `/api/jobs/{id}` | detail + event |
-| POST | `/api/tempmail/new` | alamat temp-mail baru |
-| GET | `/api/tempmail/{addr}/messages` | isi inbox |
-| GET | `/api/tempmail/{addr}/code?timeout=120` | tunggu kode OTP |
-| GET | `/api/telegram/status` | status sesi Telegram |
-| POST | `/api/telegram/connect` | mulai login (QR ditulis ke `data/tg_qr.png`) |
-| GET | `/tg/qr.png` | gambar QR |
-| GET/POST | `/api/keys`, `/api/keys/{name}/disable|enable`, DELETE | kelola key (admin) |
-
-Contoh:
-
-```bash
-curl -X POST https://paypal.chiphoster.com/api/jobs \
-  -H "X-API-Key: pk_..." -H "Content-Type: application/json" \
-  -d '{"email":"akun@mail.com","password":"...","cc":"4111111111111111","exp":"12/29","cvv":"123"}'
-```
+`/start` menu · `/tambah` tambah kartu · `/mail` alamat temp-mail · `/kode` pantau OTP ·
+`/qr` kirim QR Telegram · `/jobs` riwayat · `/batal` hentikan.
 
 ## Telegram (OTP)
 
@@ -78,7 +46,13 @@ Password, nomor kartu, dan CVV dihapus dari DB begitu job selesai (disimpan hany
 ## Deploy
 
 ```bash
-systemctl enable --now paypal-botweb     # uvicorn 127.0.0.1:8099
+systemctl enable --now paypal-botweb-bot     # bot.py
 ```
 
-Tunnel Cloudflare (`/etc/cloudflared/config.yml`): `paypal.chiphoster.com → 127.0.0.1:8099`.
+Tidak ada web/API lagi — kontrol penuh lewat bot Telegram.
+
+## OTP
+
+Kalau email akun memakai domain temp-mail (`api-mail.ftstoresz.com`), kode dibaca langsung
+lewat API inbox — tanpa Telegram Web, tanpa QR. Untuk email lain (Gmail dll) OTP tetap
+butuh sesi Telegram Web (`data/tg_profile`), set `PAYPAL_OTP_VIA=telegram`.

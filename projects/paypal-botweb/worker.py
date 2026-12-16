@@ -7,6 +7,7 @@ pada satu waktu karena browser dan profil Telegram tidak boleh dipakai paralel.
 from __future__ import annotations
 
 import asyncio
+import os
 import queue
 import random
 import sys
@@ -172,12 +173,32 @@ def _tg_worker(minutes: int) -> None:
                     TG_STATE.update(state="connected", since=time.time(), message="sesi masih aktif")
                     return
                 path = tg_login.show_qr(page, settings)
+                if not path:
+                    TG_STATE.update(state="error", since=time.time(),
+                                    message="QR tidak bisa diambil dari halaman Telegram")
+                    return
+                qr_path = Path(path)
                 TG_STATE.update(
                     state="qr", since=time.time(),
                     message="scan QR dari HP: Telegram → Settings → Devices → Add Device",
-                    qr=Path(path).stat().st_mtime if path and Path(path).exists() else 0,
+                    qr=qr_path.stat().st_mtime,
                 )
-                ok = tg_login.wait_logged_in(page, timeout=minutes * 60)
+                # Token QR Telegram berganti tiap ~30 detik: tangkap ulang terus
+                # supaya yang tampil di /tg/qr.png selalu versi terbaru.
+                deadline = time.time() + minutes * 60
+                ok = False
+                while time.time() < deadline:
+                    if tg_login.is_logged_in(page):
+                        page.wait_for_timeout(15000)
+                        ok = tg_login.is_logged_in(page)
+                        if ok:
+                            break
+                        continue
+                    fresh = tg_login.capture_qr(page, qr_path)
+                    if fresh and qr_path.exists():
+                        TG_STATE.update(qr=qr_path.stat().st_mtime,
+                                        message="QR diperbarui — scan sekarang")
+                    page.wait_for_timeout(5000)
                 TG_STATE.update(
                     state="connected" if ok else "expired",
                     since=time.time(),
@@ -222,6 +243,66 @@ def tg_logged_in() -> bool:
                 ctx.close()
 
 
+# ------------------------------------------------------------------ verifikasi OTP
+
+VERIFY_BLOCKED = getattr(flow_verify, "VerifyBlocked", RuntimeError)
+
+
+def is_temp_address(address: str) -> bool:
+    """True bila domain email termasuk penyedia temp-mail yang kita pakai."""
+    try:
+        domain = address.split("@", 1)[1].lower()
+    except IndexError:
+        return False
+    try:
+        mod = _api()
+        import asyncio as _a
+
+        async def run() -> list[str]:
+            client = mod.TempMail()
+            try:
+                return await client.domains()
+            finally:
+                await client.close()
+
+        return domain in {d.lower() for d in _a.run(run())}
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def verify_via_api(paypal, email: str, settings: Settings, run_id: str) -> str:
+    """Isi kode verifikasi PayPal dengan membaca inbox temp-mail lewat API."""
+    if not flow_verify.is_verify_page(paypal) and not flow_verify.is_choose_page(paypal):
+        engine_log("verify", "tidak ada halaman verifikasi, lanjut")
+        return "none"
+
+    if flow_verify.is_choose_page(paypal):
+        if not flow_verify.choose_email_option(paypal, run_id):
+            raise VERIFY_BLOCKED("opsi 'Get an email' tidak ditemukan")
+    else:
+        engine_log("verify", "halaman verifikasi langsung (tanpa pilihan metode)")
+
+    timeout = max(int(getattr(settings, "otp_timeout", 180) or 180), 60)
+    engine_log("verify", f"menunggu OTP di inbox {email} (timeout={timeout}s)")
+    code = latest_code(email, timeout=timeout)
+    if not code:
+        from flows.common import shot
+
+        shot(paypal, run_id, "otp_timeout")
+        raise VERIFY_BLOCKED("otp_timeout: kode tidak masuk ke inbox sampai batas waktu")
+
+    paypal.bring_to_front()
+    flow_verify.submit_code(paypal, code)
+    paypal.wait_for_timeout(6000)
+    if not flow_verify.wait_summary(paypal):
+        from flows.common import shot
+
+        shot(paypal, run_id, "summary_timeout")
+        raise VERIFY_BLOCKED(f"tidak sampai halaman akun (url={paypal.url})")
+    engine_log("verify", "login terverifikasi lewat OTP email")
+    return "email"
+
+
 # ------------------------------------------------------------------ job
 
 
@@ -251,7 +332,7 @@ def run_job_now(job_id: str) -> dict:
     db.update_job(job_id, status="RUNNING", step="validasi")
     _current_job = job_id
     result = {"status": "FAILED", "reason": "", "step": "start", "screenshot": ""}
-    tg_pw = tg_ctx = None
+    tg_pw = tg_ctx = tg_page = None
     pw = browser_obj = None
     try:
         account = validate_account(job["email"], job["password"])
@@ -259,23 +340,34 @@ def run_job_now(job_id: str) -> dict:
         db.update_job(job_id, step="telegram", card_last4=card.number[-4:])
         engine_log("job", f"job {job_id} mulai: {account.email} ****{card.number[-4:]}")
 
-        with BROWSER_LOCK:
-            tg_pw, tg_ctx, tg_page = _telegram_page(settings)
-            tg_login.open_web(tg_page, settings)
-            if not tg_login.is_logged_in(tg_page):
-                db.update_job(job_id, status="NEED_TELEGRAM", step="telegram",
-                              reason="sesi Telegram Web belum login — buka menu Telegram lalu scan QR")
-                engine_log("job", "Telegram belum login, job menunggu koneksi", status="warn")
-                return {"status": "NEED_TELEGRAM", "reason": "Telegram belum login",
-                        "step": "telegram", "screenshot": ""}
+        otp_mode = os.getenv("PAYPAL_OTP_VIA", "api").strip().lower()
+        need_tg = otp_mode == "telegram" or not is_temp_address(job["email"])
+        if need_tg:
+            with TG_LOCK:
+                tg_pw, tg_ctx, tg_page = _telegram_page(settings)
+                tg_login.open_web(tg_page, settings)
+                if not tg_login.is_logged_in(tg_page):
+                    db.update_job(job_id, status="NEED_TELEGRAM", step="telegram",
+                                  reason="akun ini bukan email temp-mail, jadi OTP harus dibaca dari "
+                                         "Telegram Web yang belum login — scan QR dulu")
+                    engine_log("job", "OTP butuh Telegram Web, sesi belum login", status="warn")
+                    return {"status": "NEED_TELEGRAM", "reason": "Telegram belum login",
+                            "step": "telegram", "screenshot": ""}
+        else:
+            engine_log("job", f"OTP dibaca lewat API temp-mail untuk {job['email']}")
 
+        with BROWSER_LOCK:
             db.update_job(job_id, step="paypal")
             pw, browser_obj = engine_browser.launch(settings.headless)
             session = engine_browser.new_session(browser_obj)
             try:
-                flow_login.run(session.paypal, account.email, account.password, run_id, tg_page)
+                flow_login.run(session.paypal, account.email, account.password, run_id,
+                               tg_page if need_tg else None)
                 db.update_job(job_id, step="verify")
-                flow_verify.run(session.paypal, tg_page, account.email, settings, run_id)
+                if otp_mode == "telegram" or (need_tg and tg_page is not None):
+                    flow_verify.run(session.paypal, tg_page, account.email, settings, run_id)
+                else:
+                    verify_via_api(session.paypal, account.email, settings, run_id)
                 db.update_job(job_id, step="card")
                 status, reason = flow_card.run(
                     session.paypal,
