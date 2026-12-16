@@ -1,20 +1,23 @@
 # PayPal Add Card — CLI laptop
 
 Tool untuk tambah kartu di akun PayPal, dijalankan **di laptop kamu** dengan browser terlihat.
-Kode OTP diisi tangan sendiri — tool tidak membaca bot, tidak butuh API key, tidak butuh server.
+Telegram sepenuhnya urusan kamu: tool tidak membuka Telegram, tidak login, tidak membaca bot.
+Tool hanya menyiapkan halaman PayPal sampai meminta kode, lalu menunggu kamu paste sendiri.
 
 ## Alur
 
 1. Tool tanya: **manual** atau **wordlist**
-2. Email dikirim ke bot `@temptcode_bot` di Telegram Web, ditunggu sampai bot membalas
-   *"menunggu informasi alamat email"* — artinya bot siap menangkap kode
-3. Browser dibuka ke `paypal.com`, email + password diisi otomatis
-4. Di halaman verifikasi, tool memilih **"Get an email"**
-5. Browser **dibiarkan terbuka**. Kamu ambil kode dari Telegram, paste sendiri di halaman PayPal
-6. Begitu beranda akun terbuka, tool lanjut: menu **Kartu → Tambah kartu** → isi nomor,
+2. Browser dibuka ke `paypal.com`, email + password diisi otomatis
+3. Di halaman verifikasi, tool memilih **"Get an email"**
+4. Browser **dibiarkan terbuka**. Kamu ambil kode dari Telegram sendiri, lalu paste
+   di halaman PayPal — tool menunggu, tidak menyentuh apa pun
+5. Begitu beranda akun terbuka, tool lanjut: menu **Kartu → Tambah kartu** → isi nomor,
    exp, CVV, alamat → simpan
-7. Status tiap akun dicetak di terminal; di akhir ada rekap akun mana yang berhasil
+6. Status tiap akun dicetak di terminal; di akhir ada rekap akun mana yang berhasil
    (juga disimpan di `logs/rekap-*.txt`)
+
+Kalau PayPal menolak login (akun salah, diblokir, captcha), tool langsung berhenti untuk akun
+itu dengan alasan yang jelas — tidak menunggu kode sampai timeout.
 
 ## Pasang (sekali)
 
@@ -42,7 +45,6 @@ python cli.py --mode manual                  # langsung isi satu akun
 python cli.py --mode wordlist                # pakai wordlist.txt
 python cli.py --mode wordlist --file lain.txt
 python cli.py --code-timeout 1800            # batas tunggu paste kode (detik)
-python cli.py --keep-telegram                # jendela Telegram tidak ditutup
 ```
 
 ## Format wordlist
@@ -68,11 +70,11 @@ password2|5555444433332222|01/28|456|NAMA DUA
 Kalau jumlah email dan data kartu tidak sama, tool memberi tahu dan hanya memakai pasangan
 yang lengkap.
 
-## Login Telegram (sekali saja)
+## Catatan OTP
 
-Saat pertama jalan, jendela Telegram Web terbuka dan kemungkinan minta login:
-scan QR pakai HP (Telegram → Settings → Devices → Link Desktop), lalu tekan Enter di terminal.
-Sesi disimpan di `data/tg_profile`, jadi berikutnya tidak perlu scan lagi.
+Kode tidak dibaca otomatis. Kamu kirim email ke bot Telegram seperti biasa, ambil kodenya,
+lalu paste di kolom yang muncul di halaman PayPal. Tool cuma menunggu sampai halaman berpindah
+ke beranda akun.
 
 ## Struktur
 

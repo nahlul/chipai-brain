@@ -1,18 +1,17 @@
 #!/usr/bin/env python3
-"""CLI laptop: tambah kartu PayPal, OTP diisi manual.
+"""CLI laptop: tambah kartu PayPal, OTP diisi manual oleh kamu.
 
 Alur per akun:
-  1. Telegram Web dibuka, email dikirim ke @temptcode_bot, tunggu bot bilang
-     "menunggu informasi alamat email" (artinya bot siap menangkap kode)
-  2. Buka paypal.com, isi email + password
-  3. Pilih verifikasi "Get an email"
-  4. Browser DIBIARKAN TERBUKA. Kamu paste kode di halaman PayPal sendiri.
-     Tool cuma menunggu sampai halaman berpindah ke beranda akun.
-  5. Masuk menu Kartu → Tambah kartu → isi CC/exp/CVV → simpan
-  6. Status ditulis di terminal; di akhir ada rekap akun mana yang berhasil.
+  1. Buka paypal.com, isi email + password
+  2. Di halaman verifikasi, tool memilih "Get an email"
+  3. Browser DIBIARKAN TERBUKA. Kode diambil & dipaste oleh kamu sendiri
+     (Telegram sepenuhnya urusan kamu — tool tidak menyentuhnya)
+  4. Masuk menu Kartu → Tambah kartu → isi CC/exp/CVV → simpan
+  5. Status ditulis di terminal; di akhir ada rekap akun mana yang berhasil
 
 Jalankan:  python cli.py
 """
+
 
 from __future__ import annotations
 
@@ -43,20 +42,35 @@ from core.logger import log  # noqa: E402
 from flows import card as flow_card  # noqa: E402
 from flows import login as flow_login  # noqa: E402
 from flows import verify as flow_verify  # noqa: E402
-from flows.code_bot import (BotError, open_bot, open_web,
-                            send as bot_send)  # noqa: E402
 from flows.common import body_text, shot  # noqa: E402
 
-TG_PROFILE = ROOT / "data" / "tg_profile"
 WORDLIST_DEFAULT = ROOT / "wordlist.txt"
 REPORT_DIR = ROOT / "logs"
 
-READY_MARKERS = (
-    "menunggu informasi alamat email",
-    "menunggu alamat email",
-    "waiting for the email address",
-)
 HOME_URL_HINTS = ("/myaccount/summary", "/myaccount/home", "/myaccount/")
+
+# halaman yang berarti login gagal (jangan tunggu kode sampai timeout)
+FAIL_MARKERS = (
+    "couldn't find your email",
+    "couldn't find your account",
+    "cannot find your email",
+    "we couldn't find",
+    "tidak dapat menemukan",
+    "we're sorry",
+    "something went wrong",
+    "too many attempts",
+    "terlalu banyak percobaan",
+    "you've been blocked",
+    "anda telah diblokir",
+    "informasi anda tidak benar",
+    "beberapa informasi anda tidak benar",
+    "information you entered is not correct",
+    "information you entered isn't correct",
+    "some of your information isn't correct",
+    "password is incorrect",
+    "kata sandi salah",
+    "sandi salah",
+)
 
 # ---------------------------------------------------------------- tampilan
 
@@ -254,54 +268,6 @@ def pilih_mode(args: argparse.Namespace) -> list[Akun]:
     return tanya_manual()
 
 
-# ---------------------------------------------------------------- telegram
-
-
-def buka_telegram(pw, run_id: str):
-    """Buka Telegram Web dengan profil permanen supaya login cukup sekali."""
-    log("cli", "bukti Telegram Web")
-    kw = dict(
-        user_data_dir=str(TG_PROFILE),
-        headless=False,
-        viewport={"width": 1200, "height": 800},
-        locale="id-ID",
-        args=["--disable-blink-features=AutomationControlled"],
-    )
-    try:
-        ctx = pw.chromium.launch_persistent_context(channel="chrome", **kw)
-    except Exception:  # noqa: BLE001
-        ctx = pw.chromium.launch_persistent_context(**kw)
-    ctx.add_init_script(STEALTH_JS)
-    page = ctx.pages[0] if ctx.pages else ctx.new_page()
-    try:
-        open_web(page, run_id)
-    except BotError:
-        # profil belum login: minta user scan QR sekali di jendela yang terbuka
-        say("\n  ┌─ TELEGRAM BELUM LOGIN ─────────────────────────────┐", T.YELLOW)
-        say("  │ Jendela Telegram Web sudah terbuka.              │", T.YELLOW)
-        say("  │ Scan QR di halaman itu pakai HP kamu             │", T.YELLOW)
-        say("  │ (Telegram → Settings → Devices → Link Desktop).  │", T.YELLOW)
-        say("  │ Setelah masuk, kembali ke sini dan tekan Enter.  │", T.YELLOW)
-        say("  └──────────────────────────────────────────────────┘\n", T.YELLOW)
-        input("  Tekan Enter setelah berhasil login… ")
-        open_web(page, run_id)
-    open_bot(page, run_id)
-    return ctx, page
-
-
-def minta_bot_siap(page, email: str, run_id: str, timeout: int = 90) -> bool:
-    """Kirim email ke bot, tunggu balasan 'menunggu informasi alamat email'."""
-    bot_send(page, email)
-    deadline = time.time() + timeout
-    while time.time() < deadline:
-        low = body_text(page).lower()
-        if any(m in low for m in READY_MARKERS):
-            return True
-        page.wait_for_timeout(1500)
-    shot(page, run_id, "bot_not_ready")
-    return False
-
-
 # ---------------------------------------------------------------- browser
 
 
@@ -331,7 +297,7 @@ def tunggu_kode_manual(page, akun: Akun, run_id: str, timeout: int) -> bool:
     """Tunggu user paste kode sendiri di PayPal sampai beranda akun terbuka."""
     header(f"KODE DIMINTA — {akun.email}")
     say("  ➜ Backlink: halaman PayPal sudah meminta kode.", T.YELLOW)
-    say("  ➜ Ambil kode dari Telegram (@temptcode_bot), lalu PASTE di halaman PayPal.", T.YELLOW)
+    say("  ➜ Ambil kode dari Telegram kamu, lalu PASTE di halaman PayPal.", T.YELLOW)
     say("  ➜ JANGAN tutup jendela browser. Tool menunggu otomatis.", T.DIM)
     say(f"  ➜ Batas tunggu: {timeout // 60} menit.\n", T.DIM)
 
@@ -354,6 +320,12 @@ def tunggu_kode_manual(page, akun: Akun, run_id: str, timeout: int) -> bool:
                 shot(page, run_id, "kode_salah")
                 return False
         page.wait_for_timeout(3000)
+        low_now = body_text(page).lower()
+        bocor = next((m for m in FAIL_MARKERS if m in low_now), "")
+        if bocor:
+            say(f"  ✖ PayPal menolak: \"{bocor}\"", T.RED)
+            shot(page, run_id, "paypal_error")
+            return False
         tick += 1
         if tick % 20 == 0:
             sisa = int(deadline - time.time())
@@ -369,24 +341,10 @@ def proses_akun(pw, akun: Akun, args, index: int, total: int) -> Akun:
     run_id = f"{datetime.now():%H%M%S}-{index}"
     header(f"AKUN {index}/{total} — {akun.email}")
 
-    tg_ctx = None
     browser = ctx = page = None
     try:
-        # 1. bot disiapkan lebih dulu: email dikirim sebelum PayPal dibuka
-        say("  [1/5] Menyiapkan bot Telegram…", T.BLUE)
-        try:
-            tg_ctx, tg_page = buka_telegram(pw, run_id)
-            if not minta_bot_siap(tg_page, akun.email, run_id, timeout=args.bot_timeout):
-                akun.status, akun.reason = "GAGAL", "bot tidak membalas 'menunggu informasi alamat email'"
-                return akun
-            say("  ✔ Bot siap menangkap kode", T.GREEN)
-        except Exception as exc:  # noqa: BLE001
-            akun.status, akun.reason = "GAGAL", f"Telegram tidak siap: {exc}"
-            say(f"  ✖ {akun.reason}", T.RED)
-            return akun
-
         # 2. PayPal dibuka, kredensial diisi
-        say("  [2/5] Membuka PayPal & mengisi kredensial…", T.BLUE)
+        say("  [1/4] Membuka PayPal & mengisi kredensial…", T.BLUE)
         browser, ctx, page = buka_paypal(pw, args.headless)
         flow_login.open_signin(page, run_id)
         flow_login.fill_email(page, akun.email)
@@ -394,7 +352,7 @@ def proses_akun(pw, akun: Akun, args, index: int, total: int) -> Akun:
         akun.status = "login"
 
         # 3. pilih verifikasi via email
-        say("  [3/5] Memilih verifikasi 'Get an email'…", T.BLUE)
+        say("  [2/4] Memilih verifikasi 'Get an email'…", T.BLUE)
         if flow_verify.is_choose_page(page):
             if not flow_verify.choose_email_option(page, run_id):
                 akun.status, akun.reason = "GAGAL", "opsi 'Get an email' tidak ditemukan"
@@ -411,14 +369,14 @@ def proses_akun(pw, akun: Akun, args, index: int, total: int) -> Akun:
         akun.status = "terverifikasi"
 
         # 5. tambah kartu
-        say("  [4/5] Masuk menu Kartu → Tambah kartu…", T.BLUE)
+        say("  [3/4] Masuk menu Kartu → Tambah kartu…", T.BLUE)
         data_kartu = {
             "number": akun.number,
             "exp": akun.exp,
             "cvv": akun.cvv,
             "holder": akun.holder,
         }
-        say("  [5/5] Mengisi data kartu & menyimpan…", T.BLUE)
+        say("  [4/4] Mengisi data kartu & menyimpan…", T.BLUE)
         status, reason = flow_card.run(page, data_kartu, run_id)
         akun.status = "BERHASIL" if status == "SUCCESS" else status
         akun.reason = reason
@@ -434,15 +392,6 @@ def proses_akun(pw, akun: Akun, args, index: int, total: int) -> Akun:
             try:
                 if obj is not None:
                     obj.close()
-            except Exception:  # noqa: BLE001
-                pass
-        if args.keep_telegram:
-            if tg_ctx is not None:
-                say("  · Telegram dibiarkan terbuka (--keep-telegram)", T.DIM)
-        else:
-            try:
-                if tg_ctx is not None:
-                    tg_ctx.close()
             except Exception:  # noqa: BLE001
                 pass
 
@@ -482,11 +431,9 @@ def tampilkan_rekap(akun: list[Akun]) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description="Tambah kartu PayPal (OTP manual)")
     ap.add_argument("--mode", choices=["manual", "wordlist"], help="lewati menu pilihan")
-    ap.add_argument("--file", help="file wordlist (default akun.txt)")
+    ap.add_argument("--file", help="file wordlist (default wordlist.txt)")
     ap.add_argument("--headless", action="store_true", help="browser tanpa jendela (tidak disarankan)")
     ap.add_argument("--code-timeout", type=int, default=900, help="batas tunggu paste kode (detik)")
-    ap.add_argument("--bot-timeout", type=int, default=90, help="batas tunggu balasan bot (detik)")
-    ap.add_argument("--keep-telegram", action="store_true", help="jangan tutup jendela Telegram")
     args = ap.parse_args()
 
     say(r"""
