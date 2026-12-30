@@ -23,3 +23,4 @@
   - Admin Dashboard: `project-dishub-baru/dashboard-admin/`
   - Backend: `project-dishub-baru/backend/`
   - Design Skills: `project-dishub-baru/.agents/skills/` (antislop, design taste)
+- Motion Skills: `skills/motion-skills/` (iart-ai/motion-skills — 10 skill: animation-principles, motion-art-direction, explainer-video, chart-animation, animated-infographic, javascript-animation, remotion-video, lower-thirds, repo-launch-video, talking-head-b-roll)

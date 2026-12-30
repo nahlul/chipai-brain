@@ -679,3 +679,16 @@ gpt-6.1-terra 46.1s, gpt-6.1-sol 58.8s, glm-5.3-uncensored 502 @66s (node mati).
 - Staging plaintext di scratch (`vault_build`, `vault_v2`, `v41`, `ALL_ENV_2026-12-14.txt`) DIHAPUS setelah arsip terverifikasi.
 - Blokir tetap: password vault hanya di `/root/.chipai-vault-pass` — wajib disalin ke luar mesin sebelum wipe. Repo `chipai-projects` belum ada di GitHub (deploy key terbatas ke chipai-brain).
 - Pelajaran: sebelum reinstall, selalu bandingkan config/env LIVE vs isi vault (diff 14 baris + key env baru), jangan asumsikan snapshot terakhir masih valid.
+
+## 2026-12-30 — Install skill `motion-skills` (iart-ai) ke otak & memori
+
+### Permintaan Yang Mulia
+- Install skill dari `https://github.com/iart-ai/motion-skills` ke brain (`chipai-brain`) dan ke ingatan Hermes.
+
+### Hasil
+- Source: `iart-ai/motion-skills` (MIT, repo publik "56+ skills across 19 packs"; repo utama membawa 10 core skill di `skills/`).
+- Terpasang di Hermes: `/root/.hermes/skills/animation/motion-skills/` (terdaftar otomatis, category `animation`, skill_view sudah terbukti jalan).
+- Salinan di brain: `/root/chipai-brain/skills/motion-skills/` (+ LICENSE).
+- 10 skill: `animation-principles`, `motion-art-direction`, `explainer-video`, `chart-animation`, `animated-infographic`, `javascript-animation`, `remotion-video`, `lower-thirds`, `repo-launch-video`, `talking-head-b-roll`.
+- Isi tiap skill: SKILL.md + references/ + scripts/ + templates/ (total 70 file, ~616 KB). Tidak perlu `npx skills add` (itu untuk Claude Code/Codex/Cursor).
+- Dipakai saat Yang Mulia minta: explainer video, launch video repo, bar chart race/dari CSV, animated infographic, lower third transparan, b-roll talking head, atau butuh aturan easing/timing/stagger.
